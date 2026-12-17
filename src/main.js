@@ -121,7 +121,7 @@ function countBy(items) {
 
 function render() {
   const view = location.hash.startsWith('#/estatisticas') ? 'stats' : 'collection';
-  document.querySelectorAll('.tabs a').forEach((a) => a.a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('.tabs a').forEach((a) => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#view-collection').hidden = view !== 'collection';
   $('#view-stats').hidden = view !== 'stats';
   $('#demo-banner').hidden = !isDemo;

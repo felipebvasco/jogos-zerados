@@ -77,7 +77,13 @@ severidade alta. Todas as ressalvas foram corrigidas antes desta PR:
 | 9 | "Ver no IGDB" levava a uma busca | Nova coluna `Link IGDB` com a URL oficial do jogo |
 | 10 | Montagem da query do IGDB com `replace` | Query montada por partes |
 
-Depois das correções, o mesmo revisor verificou a entrega de novo (resultado na descrição da PR).
+**Segunda rodada:** o revisor confirmou as 10 correções (15 de 15 testes do `Code.gs` com mocks).
+Ele também encontrou uma regressão criada na correção do item 7: o erro de digitação `a.a.dataset`
+deixava a página em branco. O erro foi corrigido e verificado no navegador (110 cards na coleção,
+4 blocos nas estatísticas).
+
+**Lição:** o `npm run build` não detecta erros de execução. Toda entrega passa a ser verificada
+também no navegador antes do commit.
 
 ## Como testar
 
