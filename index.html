@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0f14" />
+    <meta name="description" content="Minha coleção de jogos zerados." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
+    <link rel="preconnect" href="https://images.igdb.com" />
+    <title>Jogos Zerados</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true">🎮</span>
+          <span>Jogos Zerados</span>
+        </a>
+        <nav class="tabs" aria-label="Seções">
+          <a href="#/" data-view="collection">Coleção</a>
+          <a href="#/estatisticas" data-view="stats">Estatísticas</a>
+        </nav>
+        <button class="btn btn-primary" id="add-btn" type="button" aria-label="Adicionar jogo">
+          <span aria-hidden="true">＋</span><span class="btn-text">Adicionar</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner" hidden>
+      Modo demo: configure <code>VITE_API_URL</code> para carregar a planilha de verdade.
+    </div>
+
+    <main class="wrap">
+      <section id="view-collection">
+        <div class="toolbar">
+          <label class="search">
+            <span class="sr-only">Buscar jogo</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="Buscar jogo…  ( / )" autocomplete="off" />
+          </label>
+          <label class="select">
+            <span class="sr-only">Gênero</span>
+            <select id="genre-filter"><option value="">Todos os gêneros</option></select>
+          </label>
+          <label class="select">
+            <span class="sr-only">Ordenar</span>
+            <select id="sort">
+              <option value="recent">Mais recentes</option>
+              <option value="oldest">Mais antigos</option>
+              <option value="name">Nome (A–Z)</option>
+              <option value="year">Lançamento</option>
+              <option value="hours">Mais horas</option>
+              <option value="rating">Nota IGDB</option>
+            </select>
+          </label>
+        </div>
+        <div id="platform-chips" class="chips" role="group" aria-label="Filtrar por plataforma"></div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <div id="grid" class="grid"></div>
+      </section>
+
+      <section id="view-stats" hidden></section>
+    </main>
+
+    <dialog id="details" class="modal modal-details"></dialog>
+
+    <dialog id="add-dialog" class="modal modal-add">
+      <form id="add-form" method="dialog" novalidate>
+        <header class="modal-head">
+          <h2>Adicionar jogo zerado</h2>
+          <button class="icon-btn" type="button" data-close aria-label="Fechar">✕</button>
+        </header>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Nome do jogo *</span>
+            <input name="name" required autocomplete="off" placeholder="Ex.: Hollow Knight" />
+          </label>
+          <label class="field">
+            <span>Plataforma *</span>
+            <input name="platform" required list="platform-list" autocomplete="off" placeholder="Ex.: PC" />
+            <datalist id="platform-list"></datalist>
+          </label>
+          <label class="field">
+            <span>Horas jogadas</span>
+            <input name="hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="opcional" />
+          </label>
+          <label class="field">
+            <span>Zerado em</span>
+            <input name="finishedAt" type="date" />
+          </label>
+          <label class="field">
+            <span>Senha</span>
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+        </div>
+
+        <div class="match">
+          <div class="match-head">
+            <span>Qual é o jogo certo?</span>
+            <button class="btn btn-ghost btn-sm" id="search-igdb" type="button">Buscar no IGDB</button>
+          </div>
+          <div id="candidates" class="candidates">
+            <p class="hint">Busque para escolher a capa certa. Se pular, o melhor resultado é escolhido automaticamente.</p>
+          </div>
+        </div>
+
+        <p id="add-error" class="form-error" role="alert"></p>
+
+        <footer class="modal-foot">
+          <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+          <button class="btn btn-primary" id="save-btn" type="submit">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
