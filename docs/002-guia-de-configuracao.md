@@ -73,6 +73,9 @@ A seção 1 foi reescrita:
   aplicativo", "URLs de redirecionamento OAuth", "Tipo de cliente: Confidencial", "Criar"), com o
   nome em inglês entre parênteses.
 - O erro de 2FA foi adicionado à tabela de problemas comuns.
+- **Terceira rodada da revisão:** aprovado. Os passos do 2FA são coerentes com guias de terceiros; a
+  página de ajuda oficial da Twitch não carregou para o revisor. A sugestão dele foi aplicada: um aviso de que
+  ativar o 2FA pode desconectar a conta dos outros aparelhos. Fica um espaço em branco na p.3, que é só estético.
 
 Pontos que o revisor marcou como "coerentes, mas não confirmados na doc oficial": os rótulos exatos
 das telas do Apps Script e da Twitch em português. O guia avisa na capa que os textos podem variar um pouco.
