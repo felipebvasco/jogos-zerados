@@ -25,11 +25,13 @@ const COLS = {
   developer: 'Desenvolvedora',
   summary: 'Resumo',
   rating: 'Nota IGDB',
+  url: 'Link IGDB',
   status: 'Status',
 };
 
 const STATUS_OK = 'OK';
 const STATUS_NOT_FOUND = 'Não encontrado';
+const STATUS_SKIPPED = 'Sem IGDB'; // cadastrado com "salvar sem dados": não é reprocessado
 
 /** Plataformas da planilha → IDs de plataforma do IGDB (melhora a precisão da busca). */
 const PLATFORM_IDS = {
@@ -55,7 +57,7 @@ const PLATFORM_IDS = {
 const GAME_FIELDS = [
   'name', 'slug', 'cover.image_id', 'genres.name', 'first_release_date',
   'involved_companies.company.name', 'involved_companies.developer',
-  'summary', 'total_rating', 'platforms',
+  'summary', 'total_rating', 'platforms', 'url',
 ].join(',');
 
 // ───────────────────────────── Web App ─────────────────────────────
@@ -75,7 +77,7 @@ function doPost(e) {
 
     if (body.action === 'login') return json_({ ok: true });
     if (body.action === 'search') return json_({ results: searchIgdb_(body.query, body.platform, 8) });
-    if (body.action === 'add') return json_({ game: addGame_(body.game || {}) });
+    if (body.action === 'add') return json_(addGame_(body.game || {}));
 
     throw new Error('Ação desconhecida.');
   } catch (err) {
@@ -134,25 +136,35 @@ function readGames_() {
   return values
     .map((row, i) => ({ row, i }))
     .filter(({ row }) => String(row[map.name]).trim())
-    .map(({ row, i }) => {
-      const finished = row[map.finishedAt];
-      return {
-        id: Number(row[map.num]) || i + 1,
-        name: String(row[map.name]).trim(),
-        platform: String(row[map.platform]).trim(),
-        hours: toNumber_(row[map.hours]),
-        finishedAt: finished instanceof Date
-          ? Utilities.formatDate(finished, tz, 'yyyy-MM-dd')
-          : String(finished || '').trim() || null,
-        igdbId: toNumber_(row[map.igdbId]),
-        cover: String(row[map.cover] || '') || null,
-        genres: String(row[map.genres] || '').split(',').map(s => s.trim()).filter(Boolean),
-        year: toNumber_(row[map.year]),
-        developer: String(row[map.developer] || '') || null,
-        summary: String(row[map.summary] || '') || null,
-        rating: toNumber_(row[map.rating]),
-      };
-    });
+    .map(({ row, i }) => rowToGame_(row, map, i + 1, tz));
+}
+
+function rowToGame_(row, map, fallbackId, tz) {
+  const finished = row[map.finishedAt];
+  const text = v => String(v || '').replace(/^'(?=[=+\-@])/, '').trim(); // tira o ' de proteção contra fórmula
+  return {
+    id: Number(row[map.num]) || fallbackId,
+    name: text(row[map.name]),
+    platform: text(row[map.platform]),
+    hours: toNumber_(row[map.hours]),
+    finishedAt: finished instanceof Date
+      ? Utilities.formatDate(finished, tz, 'yyyy-MM-dd')
+      : text(finished) || null,
+    igdbId: toNumber_(row[map.igdbId]),
+    cover: text(row[map.cover]) || null,
+    genres: text(row[map.genres]).split(',').map(s => s.trim()).filter(Boolean),
+    year: toNumber_(row[map.year]),
+    developer: text(row[map.developer]) || null,
+    summary: text(row[map.summary]) || null,
+    rating: toNumber_(row[map.rating]),
+    url: text(row[map.url]) || null,
+  };
+}
+
+/** Texto que começa com = + - @ viraria fórmula na planilha: o ' na frente impede isso. */
+function safeText_(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 function toNumber_(v) {
@@ -172,12 +184,18 @@ function addGame_(input) {
 
   // Busca os dados no IGDB antes de travar a planilha (é a parte lenta)
   let info = null;
-  try {
-    if (!input.skipIgdb) info = input.igdbId ? getIgdbById_(input.igdbId) : bestMatch_(name, platform);
-  } catch (err) {
-    console.warn('IGDB falhou: ' + err);
+  let warning = null;
+  if (!input.skipIgdb) {
+    try {
+      info = input.igdbId ? getIgdbById_(input.igdbId) : bestMatch_(name, platform);
+    } catch (err) {
+      console.warn('IGDB falhou: ' + err);
+      warning = 'O IGDB não respondeu: o jogo foi salvo sem capa. ' +
+        'Use "🎮 Jogos → Preencher dados faltantes" na planilha mais tarde.';
+    }
   }
 
+  let saved;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -195,18 +213,21 @@ function addGame_(input) {
 
     const row = new Array(width).fill('');
     row[map.num] = nextNum;
-    row[map.name] = name;
-    row[map.platform] = platform;
+    row[map.name] = safeText_(name);
+    row[map.platform] = safeText_(platform);
     row[map.hours] = hours === null ? '' : hours;
-    row[map.finishedAt] = input.finishedAt ? String(input.finishedAt) : '';
-    writeInfo_(row, map, info);
+    row[map.finishedAt] = /^\d{4}-\d{2}-\d{2}$/.test(String(input.finishedAt || '')) ? input.finishedAt : '';
+    if (input.skipIgdb) row[map.status] = STATUS_SKIPPED;
+    else if (!warning) writeInfo_(row, map, info);
+    // com warning o Status fica vazio: "Preencher dados faltantes" tenta de novo depois
 
     sheet.appendRow(row);
+    saved = rowToGame_(row, map, nextNum, Session.getScriptTimeZone());
   } finally {
     lock.releaseLock();
   }
 
-  return readGames_().slice(-1)[0];
+  return { game: saved, warning: warning };
 }
 
 /** Escreve os dados do IGDB nas posições certas de uma linha (array). */
@@ -217,11 +238,12 @@ function writeInfo_(row, map, info) {
   }
   row[map.igdbId] = info.igdbId;
   row[map.cover] = info.cover || '';
-  row[map.genres] = info.genres.join(', ');
+  row[map.genres] = safeText_(info.genres.join(', '));
   row[map.year] = info.year || '';
-  row[map.developer] = info.developer || '';
-  row[map.summary] = info.summary || '';
+  row[map.developer] = safeText_(info.developer || '');
+  row[map.summary] = safeText_(info.summary || '');
   row[map.rating] = info.rating || '';
+  row[map.url] = info.url || '';
   row[map.status] = STATUS_OK;
 }
 
@@ -284,13 +306,13 @@ function searchIgdb_(query, platform, limit) {
   query = String(query || '').trim();
   if (!query) return [];
   const platformId = PLATFORM_IDS[String(platform || '').trim().toLowerCase()];
-  const base = 'search "' + escapeQuery_(query) + '"; fields ' + GAME_FIELDS + '; limit ' + (limit || 8) + ';';
+  const build = where =>
+    'search "' + escapeQuery_(query) + '"; fields ' + GAME_FIELDS + ';' +
+    (where ? ' where ' + where + ';' : '') + ' limit ' + (limit || 8) + ';';
 
   let results = [];
-  if (platformId) {
-    results = igdb_('games', base.replace('; limit', '; where platforms = (' + platformId + '); limit'));
-  }
-  if (!results.length) results = igdb_('games', base); // sem filtro de plataforma
+  if (platformId) results = igdb_('games', build('platforms = (' + platformId + ')'));
+  if (!results.length) results = igdb_('games', build(null)); // sem filtro de plataforma
   return results.map(toInfo_);
 }
 
@@ -336,6 +358,7 @@ function toInfo_(g) {
     developer: dev && dev.company ? dev.company.name : null,
     summary: g.summary || null,
     rating: g.total_rating ? Math.round(g.total_rating) : null,
+    url: g.url || null,
   };
 }
 
@@ -353,7 +376,7 @@ function onOpen() {
 /**
  * Preenche capa, gêneros etc. das linhas com Status vazio.
  * - Se a coluna "IGDB ID" estiver preenchida, usa esse jogo exato (correção manual).
- * - Para refazer uma linha, apague o Status dela e rode de novo.
+ * - Para refazer uma linha, apague o Status dela e rode de novo (ou use "Atualizar linha selecionada").
  * Para em ~4,5 min por causa do limite de 6 min do Apps Script: é só rodar de novo.
  */
 function preencherFaltantes() {
@@ -382,6 +405,7 @@ function preencherFaltantes() {
       pending++;
       continue;
     }
+    clearInfo_(row, map);
     writeInfo_(row, map, info);
     if (!info) notFound++;
     sheet.getRange(i + 2, 1, 1, width).setValues([row]);
@@ -395,13 +419,38 @@ function preencherFaltantes() {
   SpreadsheetApp.getActiveSpreadsheet().toast(msg, '🎮 Jogos', 10);
 }
 
+/**
+ * Refaz só a linha selecionada.
+ * - Com "IGDB ID" preenchido: usa exatamente esse jogo (é assim que se corrige um match errado).
+ * - Com "IGDB ID" vazio: busca de novo pelo nome e plataforma.
+ */
 function atualizarLinhaSelecionada() {
   const sheet = getSheet_();
   const map = getColumnMap_(sheet);
   const r = sheet.getActiveRange().getRow();
-  if (r < 2) return;
-  sheet.getRange(r, map.status + 1).setValue('');
-  preencherFaltantes();
+  const ui = SpreadsheetApp.getActiveSpreadsheet();
+  if (r < 2) return ui.toast('Selecione uma linha de jogo.', '🎮 Jogos', 5);
+
+  const width = sheet.getLastColumn();
+  const row = sheet.getRange(r, 1, 1, width).getValues()[0];
+  if (!String(row[map.name]).trim()) return ui.toast('Essa linha não tem jogo.', '🎮 Jogos', 5);
+
+  const id = toNumber_(row[map.igdbId]);
+  let info;
+  try {
+    info = id ? getIgdbById_(id) : bestMatch_(row[map.name], row[map.platform]);
+  } catch (err) {
+    return ui.toast('IGDB falhou: ' + err.message, '🎮 Jogos', 10);
+  }
+  clearInfo_(row, map);
+  writeInfo_(row, map, info);
+  sheet.getRange(r, 1, 1, width).setValues([row]);
+  ui.toast(info ? 'Atualizado: ' + info.name : 'Não encontrado no IGDB.', '🎮 Jogos', 8);
+}
+
+function clearInfo_(row, map) {
+  ['cover', 'genres', 'year', 'developer', 'summary', 'rating', 'url', 'status']
+    .forEach(k => { row[map[k]] = ''; });
 }
 
 function testarIgdb() {

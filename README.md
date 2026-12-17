@@ -22,7 +22,7 @@ ficam numa planilha do Google Sheets, e as capas, gêneros e demais informaçõe
 
 - O **Apps Script** funciona como API: lê a planilha, grava jogos novos e consulta o IGDB.
   As chaves do IGDB e a senha ficam guardadas nele, nunca no site.
-- O **site** é só HTML, CSS e JavaScript, sem framework (cerca de 10 KB compactados).
+- O **site** é só HTML, CSS e JavaScript, sem framework (cerca de 11 KB compactados).
 - **Custo**: zero. O plano Hobby da Vercel (uso não comercial) e o Apps Script são gratuitos.
 
 ## Estrutura
@@ -47,8 +47,8 @@ docs/                                   # documentação de cada entrega (PR)
 | `Horas` | você | opcional |
 | `Zerado em` | você | opcional, data |
 | `IGDB ID` | script | para corrigir um jogo errado: coloque o ID certo e apague o `Status` |
-| `Capa`, `Gêneros`, `Ano`, `Desenvolvedora`, `Resumo`, `Nota IGDB` | script | preenchidas automaticamente |
-| `Status` | script | `OK` ou `Não encontrado`. Vazio = será processado |
+| `Capa`, `Gêneros`, `Ano`, `Desenvolvedora`, `Resumo`, `Nota IGDB`, `Link IGDB` | script | preenchidas automaticamente |
+| `Status` | script | `OK`, `Não encontrado` ou `Sem IGDB` (salvo de propósito sem dados). Vazio = será processado |
 
 O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mudar.
 
@@ -77,8 +77,10 @@ O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mu
    - `SHEET_NAME` (opcional): o nome da aba, se não for a primeira
 4. Recarregue a planilha. Vai aparecer o menu **🎮 Jogos**:
    - **Testar conexão com o IGDB**: na primeira vez, o Google pede autorização. Aceite.
-   - **Preencher dados faltantes**: busca capa e dados de todos os jogos. Se parar no meio
-     (limite de 6 min do Google), é só rodar de novo: ele continua de onde parou.
+   - **Preencher dados faltantes**: busca capa e dados de todos os jogos com `Status` vazio.
+     Se parar no meio (limite de 6 min do Google), é só rodar de novo: ele continua de onde parou.
+   - **Atualizar linha selecionada**: refaz só a linha onde o cursor está. Usa o `IGDB ID` da
+     linha se houver; se estiver vazio, busca de novo pelo nome.
 5. **Implantar → Nova implantação → Tipo: App da Web**
    - Executar como: **Eu**
    - Quem pode acessar: **Qualquer pessoa**
@@ -114,7 +116,12 @@ Sem `VITE_API_URL`, o site abre em **modo demo** com os dados de `public/demo.js
 ## Dúvidas comuns
 
 - **Capa errada?** Procure o jogo em igdb.com, pegue o ID (aparece na página do jogo, em
-  "IGDB ID"), cole na coluna `IGDB ID`, apague o `Status` e use **🎮 Jogos → Preencher dados faltantes**.
+  "IGDB ID"), cole na coluna `IGDB ID`, deixe o cursor na linha e use
+  **🎮 Jogos → Atualizar linha selecionada**. Para buscar de novo pelo nome, apague o `IGDB ID` antes.
+- **O IGDB estava fora do ar ao cadastrar.** O site avisa, e o jogo é salvo sem capa e com `Status`
+  vazio. Rode **Preencher dados faltantes** depois que o IGDB voltar.
+- **Nome começando com `=`, `+`, `-` ou `@`.** O script grava com um `'` na frente, para a planilha
+  não interpretar como fórmula.
 - **Adicionei um jogo direto na planilha.** Deixe o `Status` vazio e rode **Preencher dados faltantes**.
 - **O site mostra dados antigos.** Ele exibe o cache local primeiro e atualiza em seguida.
   Isso leva 1 a 2 segundos.

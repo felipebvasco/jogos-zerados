@@ -121,7 +121,7 @@ function countBy(items) {
 
 function render() {
   const view = location.hash.startsWith('#/estatisticas') ? 'stats' : 'collection';
-  document.querySelectorAll('.tabs a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === view));
+  document.querySelectorAll('.tabs a').forEach((a) => a.a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#view-collection').hidden = view !== 'collection';
   $('#view-stats').hidden = view !== 'stats';
   $('#demo-banner').hidden = !isDemo;
@@ -188,7 +188,7 @@ function coverHtml(g, size = 'cover_big', lazy = true) {
       <span class="cover-initials">${esc(initials(g.name))}</span>
       <span class="cover-name">${esc(g.name)}</span></div>`;
   }
-  return `<div class="cover skeleton">
+  return `<div class="cover skeleton" data-name="${esc(g.name)}">
     <img src="${esc(coverAt(g.cover, size))}" alt="" ${lazy ? 'loading="lazy"' : ''} decoding="async" />
   </div>`;
 }
@@ -214,9 +214,8 @@ function hydrateImages(root) {
     img.addEventListener(
       'error',
       () => {
-        const cardEl = img.closest('[data-id]');
-        const g = cardEl && state.games.find((x) => String(x.id) === cardEl.dataset.id);
-        if (g) img.parentElement.outerHTML = coverHtml({ ...g, cover: null });
+        const box = img.parentElement;
+        box.outerHTML = coverHtml({ name: box.dataset.name || '?', cover: null });
       },
       { once: true },
     );
@@ -266,7 +265,7 @@ function renderStats() {
       ${tile('Plataformas', platforms.length, platforms[0] ? `mais usada: ${esc(platforms[0][0])}` : '')}
       ${tile(
         'Horas registradas',
-        withHours.length ? fmtNum(totalHours, 0) : '—',
+        withHours.length ? fmtNum(totalHours) : '—',
         withHours.length ? `em ${withHours.length} jogo(s) · média ${fmtHours(totalHours / withHours.length)}` : 'preencha as horas ao cadastrar',
       )}
       ${tile(
@@ -318,7 +317,7 @@ function openDetails(id) {
   if (!g) return;
   const dlg = $('#details');
   const fact = (label, value) => (value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '');
-  const igdbUrl = g.igdbId ? `https://www.igdb.com/search?type=1&q=${encodeURIComponent(g.name)}` : null;
+  const igdbUrl = /^https:\/\/www\.igdb\.com\//.test(g.url || '') ? g.url : null;
 
   dlg.innerHTML = `
     <button class="icon-btn close-float" type="button" data-close aria-label="Fechar">✕</button>
@@ -336,7 +335,7 @@ function openDetails(id) {
           ${fact('Nota IGDB', g.rating != null ? `${g.rating}/100` : '')}
         </dl>
         ${g.summary ? `<p class="summary">${esc(g.summary)}</p>` : '<p class="hint">Sem descrição. Confira o IGDB ID na planilha.</p>'}
-        ${igdbUrl ? `<a class="link" href="${igdbUrl}" target="_blank" rel="noopener">Ver no IGDB ↗</a>` : ''}
+        ${igdbUrl ? `<a class="link" href="${esc(igdbUrl)}" target="_blank" rel="noopener">Ver no IGDB ↗</a>` : ''}
       </div>
     </div>`;
   hydrateImages(dlg);
@@ -446,14 +445,14 @@ async function doSave(e) {
 
   setBusy(btn, true, 'Salvando…');
   try {
-    const saved = await addGame(game, form.password.value);
+    const { game: saved, warning } = await addGame(game, form.password.value);
     sessionStorage.setItem(PASS_KEY, form.password.value);
     state.games = [...state.games, saved];
     $('#add-dialog').close();
     state.q = '';
     $('#search').value = '';
     render();
-    toast(`“${saved.name}” adicionado!`);
+    warning ? toast(warning, 8000) : toast(`“${saved.name}” adicionado!`);
   } catch (err) {
     setAddError(err.message);
   } finally {
@@ -462,12 +461,12 @@ async function doSave(e) {
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 3000) {
   const el = $('#toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 
 // ───────────────────────────── Eventos ─────────────────────────────
@@ -529,6 +528,13 @@ document.addEventListener('click', (e) => {
 $('#add-btn').addEventListener('click', openAdd);
 $('#search-igdb').addEventListener('click', doSearch);
 $('#add-form').addEventListener('submit', doSave);
+// mudou o nome depois de buscar: a escolha anterior deixa de valer
+$('#add-form').name.addEventListener('input', () => {
+  if (!candidates.length && chosenId === null) return;
+  candidates = [];
+  chosenId = null;
+  $('#candidates').innerHTML = '<p class="hint">Nome alterado: busque de novo para escolher a capa.</p>';
+});
 $('#add-form').name.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();

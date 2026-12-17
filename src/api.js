@@ -55,11 +55,11 @@ export async function searchIgdb(query, platform, password) {
 }
 
 export async function addGame(game, password) {
-  const { game: saved } = await post('add', { game, password });
+  const { game: saved, warning } = await post('add', { game, password });
   const normalized = normalizeGame(saved);
   const cached = getCachedGames();
   if (cached) setCachedGames([...cached, normalized]);
-  return normalized;
+  return { game: normalized, warning };
 }
 
 function normalizeGame(g) {
@@ -76,5 +76,6 @@ function normalizeGame(g) {
     developer: g.developer || null,
     summary: g.summary || null,
     rating: g.rating ?? null,
+    url: g.url || null,
   };
 }
