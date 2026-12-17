@@ -57,5 +57,22 @@ expostos. Ressalvas, todas corrigidas:
 | 3 | Risco de a primeira aba ficar vazia após a importação | Aviso sobre a primeira aba e `SHEET_NAME` no passo 2.3 |
 | 4 | Quebras de página ruins (2.4 separado das ilustrações, p.9 quase vazia, lista "4." solta) | Blocos mantidos juntos e a seção 3 continua na mesma página: 14 → 13 páginas |
 
+A informação de que o "IGDB ID aparece na página do jogo" foi confirmada só por fonte secundária
+(Wikidata, propriedade P9043), não pela documentação oficial.
+
+**Segunda rodada:** aprovado, com as 4 correções confirmadas e sem regressão de layout.
+
+### Ajuste após feedback do usuário
+
+Ao seguir o guia, o usuário recebeu na Twitch o erro `user must have two factor auth enabled to
+perform this action`. O print dele também mostrou que o console da Twitch aparece **em português**.
+A seção 1 foi reescrita:
+- O 2FA virou passo obrigatório, com link direto (`twitch.tv/settings/security`), a verificação de
+  e-mail, SMS e app autenticador, e o que fazer se o erro continuar.
+- As ilustrações e os textos usam os rótulos reais em português, tirados do print ("Registre seu
+  aplicativo", "URLs de redirecionamento OAuth", "Tipo de cliente: Confidencial", "Criar"), com o
+  nome em inglês entre parênteses.
+- O erro de 2FA foi adicionado à tabela de problemas comuns.
+
 Pontos que o revisor marcou como "coerentes, mas não confirmados na doc oficial": os rótulos exatos
 das telas do Apps Script e da Twitch em português. O guia avisa na capa que os textos podem variar um pouco.

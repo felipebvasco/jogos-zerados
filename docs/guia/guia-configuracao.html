@@ -168,64 +168,68 @@
   <h2>1 · Chaves do IGDB (Twitch)</h2>
   <p class="lead">O IGDB, banco de dados de jogos de onde vêm as capas e os gêneros, pertence à Twitch. O acesso é gratuito para uso não comercial. Você precisa de duas informações: o <b>Client ID</b> e o <b>Client Secret</b>.</p>
 
-  <h3><span class="step-n">1.1</span> Ativar a autenticação em dois fatores</h3>
-  <p>A Twitch só deixa criar apps com a verificação em duas etapas ligada. Se você já usa, pule para o 1.2.</p>
+  <h3><span class="step-n">1.1</span> Ativar a autenticação em dois fatores (obrigatório)</h3>
+  <p>A Twitch só deixa criar apps com a verificação em duas etapas ligada. Sem ela, ao clicar em <b>Criar</b> aparece o erro <code>user must have two factor auth enabled to perform this action</code>.</p>
   <ol>
-    <li>Entre em <b>twitch.tv</b> e faça login (ou crie uma conta gratuita).</li>
-    <li>Clique na sua foto → <b>Configurações</b> → aba <b>Segurança e privacidade</b>.</li>
-    <li>Em <b>Autenticação de dois fatores</b>, clique em <b>Configurar autenticação de dois fatores</b> e siga as instruções (celular + app autenticador).</li>
+    <li>Abra <b>twitch.tv/settings/security</b> (ou, no twitch.tv: sua foto → <b>Configurações</b> → aba <b>Segurança e privacidade</b>).</li>
+    <li>Na parte <b>Segurança</b>, clique em <b>Configurar autenticação de dois fatores</b>.</li>
+    <li>Se a Twitch pedir, confirme antes o seu <b>e-mail</b>: o 2FA não é ativado com e-mail pendente de verificação.</li>
+    <li>Informe seu <b>celular</b> e digite o código que chegar por SMS.</li>
+    <li>Se for oferecido um <b>app autenticador</b> (Google Authenticator, Microsoft Authenticator, Authy…), escaneie o QR code e digite o código de 6 dígitos.</li>
+    <li>Volte ao console de desenvolvedores e <b>recarregue a página</b>. Se o erro continuar, saia e entre de novo no console.</li>
   </ol>
 
   <h3><span class="step-n">1.2</span> Registrar o aplicativo</h3>
+  <p class="small muted">O console pode aparecer em português ou em inglês. Os nomes em inglês estão entre parênteses.</p>
   <ol>
-    <li>Acesse <b>dev.twitch.tv/console/apps</b>, entre com a mesma conta e clique em <b>+ Register Your Application</b>.</li>
+    <li>Acesse <b>dev.twitch.tv/console/apps</b>, entre com a mesma conta e clique em <b>+ Registre seu aplicativo</b> (<i>Register Your Application</i>).</li>
     <li>Preencha o formulário:
       <ul>
-        <li><b>Name</b> <span class="badge">1</span>: precisa ser único na Twitch inteira, ex.: <code>jogos-zerados-felipe</code>.</li>
-        <li><b>OAuth Redirect URLs</b> <span class="badge">2</span>: <code>http://localhost</code>. Depois clique em <b>Add</b>.</li>
-        <li><b>Category</b> <span class="badge">3</span>: <code>Website Integration</code>.</li>
-        <li><b>Client Type</b> <span class="badge">4</span>: <b>Confidential</b>.</li>
+        <li><b>Nome</b> <span class="badge">1</span>: de 3 a 100 caracteres, e precisa ser único na Twitch inteira. Ex.: <code>Jogos Zerados Appscript</code>.</li>
+        <li><b>URLs de redirecionamento OAuth</b> <span class="badge">2</span>: <code>http://localhost</code>. Depois clique em <b>Adicionar</b>.</li>
+        <li><b>Categoria</b> <span class="badge">3</span>: <code>Website Integration</code>.</li>
+        <li><b>Tipo de cliente</b> <span class="badge">4</span>: <b>Confidencial</b>. Só assim a Twitch gera o Client Secret.</li>
       </ul>
     </li>
-    <li>Marque o "Não sou um robô" e clique em <b>Create</b> <span class="badge">5</span>.</li>
+    <li>Clique em <b>Criar</b> <span class="badge">5</span>. Se aparecer um "Não sou um robô", marque-o antes.</li>
   </ol>
   <figure>
     <div class="win tw-dark">
       <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">dev.twitch.tv/console/apps/create</div></div>
       <div class="win-body tw-dark">
-        <div style="font-size:12pt;font-weight:700;margin-bottom:10px">Register Your Application</div>
-        <div class="col" style="max-width:380px">
-          <div class="col" style="gap:3px"><span class="ui-label">Name</span><div class="row"><div class="ui-input grow hl-box">jogos-zerados-felipe</div><span class="badge">1</span></div></div>
-          <div class="col" style="gap:3px"><span class="ui-label">OAuth Redirect URLs</span><div class="row"><div class="ui-input grow hl-box">http://localhost</div><span class="ui-btn purple">Add</span><span class="badge">2</span></div></div>
-          <div class="col" style="gap:3px"><span class="ui-label">Category</span><div class="row"><div class="ui-input grow hl-box">Website Integration ▾</div><span class="badge">3</span></div></div>
-          <div class="col" style="gap:3px"><span class="ui-label">Client Type</span><div class="row small"><span class="hl-box" style="padding:2px 6px"><span class="check on"></span>Confidential</span><span style="margin-left:10px"><span class="check"></span>Public</span><span class="badge" style="margin-left:6px">4</span></div></div>
-          <div class="row" style="margin-top:4px"><div class="ui-input" style="background:#f9f9f9;color:#555;border-color:#ccc">☐ Não sou um robô</div><span class="grow"></span><span class="ui-btn purple hl-box">Create</span><span class="badge">5</span></div>
+        <div style="font-size:12pt;font-weight:700;margin-bottom:10px">Registre seu aplicativo</div>
+        <div class="col" style="max-width:400px">
+          <div class="col" style="gap:3px"><span class="ui-label">Nome</span><div class="row"><div class="ui-input grow hl-box">Jogos Zerados Appscript</div><span class="badge">1</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">URLs de redirecionamento OAuth</span><div class="row"><div class="ui-input grow hl-box">http://localhost</div><span class="ui-btn purple">Adicionar</span><span class="badge">2</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Categoria</span><div class="row"><div class="ui-input grow hl-box">Website Integration ⇕</div><span class="badge">3</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Tipo de cliente</span><div class="row small"><span class="hl-box" style="padding:2px 6px"><span class="check on"></span>Confidencial</span><span style="margin-left:10px"><span class="check"></span>Público</span><span class="badge" style="margin-left:6px">4</span></div></div>
+          <div class="row" style="margin-top:4px"><span class="ui-btn purple hl-box" style="border-radius:20px">Criar</span><span class="badge">5</span></div>
         </div>
       </div>
     </div>
-    <figcaption><span class="tag">Ilustração</span> Formulário de registro. O console da Twitch é em inglês.</figcaption>
+    <figcaption><span class="tag">Ilustração</span> Formulário de registro, com os rótulos da versão em português do console.</figcaption>
   </figure>
-  <div class="note"><b>Por que <code>http://localhost</code>?</b> Esse endereço só seria usado se alguém fizesse login com a Twitch no seu site, e isso não acontece. O Apps Script conversa direto com o IGDB usando o Client ID e o Secret. Por isso <b>não é preciso trocar pelo endereço da Vercel</b>.</div>
+  <div class="note"><b>Por que <code>http://localhost</code>?</b> A própria documentação do IGDB diz que esse campo não é usado ("The OAuth Redirect URL field is not used by IGDB"). Ele só serviria se alguém fizesse login com a Twitch no seu site, e isso não acontece. Por isso <b>não é preciso trocar pelo endereço da Vercel</b>.</div>
 
   <h3><span class="step-n">1.3</span> Copiar o Client ID e gerar o Client Secret</h3>
   <ol>
-    <li>Na lista <b>Applications</b>, clique em <b>Manage</b> ao lado do app criado.</li>
-    <li>Copie o <b>Client ID</b> <span class="badge">1</span> e guarde num bloco de notas.</li>
-    <li>Clique em <b>New Secret</b> <span class="badge">2</span>, confirme e copie o <b>Client Secret</b> que aparecer.</li>
+    <li>No menu da esquerda, clique em <b>Aplicativos</b> e depois em <b>Gerenciar</b> (<i>Manage</i>) ao lado do app criado.</li>
+    <li>Copie o <b>ID do cliente</b> (<i>Client ID</i>) <span class="badge">1</span> e guarde num bloco de notas.</li>
+    <li>Clique em <b>Novo segredo</b> (<i>New Secret</i>) <span class="badge">2</span>, confirme e copie o <b>segredo do cliente</b> (<i>Client Secret</i>) que aparecer.</li>
   </ol>
   <figure>
     <div class="win tw-dark">
       <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">dev.twitch.tv/console/apps/…</div></div>
       <div class="win-body tw-dark">
-        <div class="col" style="max-width:420px">
-          <div class="col" style="gap:3px"><span class="ui-label">Client ID</span><div class="row"><div class="ui-input grow hl-box">k3x9q…………………p2m</div><span class="badge">1</span></div></div>
-          <div class="col" style="gap:3px"><span class="ui-label">Client Secret</span><div class="row"><div class="ui-input grow">8fz1……………………w7c</div><span class="ui-btn purple hl-box">New Secret</span><span class="badge">2</span></div></div>
+        <div class="col" style="max-width:440px">
+          <div class="col" style="gap:3px"><span class="ui-label">ID do cliente (Client ID)</span><div class="row"><div class="ui-input grow hl-box">k3x9q…………………p2m</div><span class="badge">1</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Segredo do cliente (Client Secret)</span><div class="row"><div class="ui-input grow">8fz1……………………w7c</div><span class="ui-btn purple hl-box">Novo segredo</span><span class="badge">2</span></div></div>
         </div>
       </div>
     </div>
-    <figcaption><span class="tag">Ilustração</span> Página "Manage" do aplicativo.</figcaption>
+    <figcaption><span class="tag">Ilustração</span> Página "Gerenciar" do aplicativo. Os rótulos podem aparecer em inglês.</figcaption>
   </figure>
-  <div class="warn"><b>Trate o Client Secret como uma senha.</b> Não mande por chat, não coloque no código nem no GitHub. Ele só vai ficar guardado no Apps Script (passo 2.3). Se ele vazar, clique em <b>New Secret</b> de novo: o antigo deixa de funcionar.</div>
+  <div class="warn"><b>Trate o Client Secret como uma senha.</b> Não mande por chat, não coloque no código nem no GitHub. Ele só vai ficar guardado no Apps Script (passo 2.3). Se ele vazar, clique em <b>Novo segredo</b> de novo: o antigo deixa de funcionar.</div>
 </section>
 
 <!-- ═══════════════════════ 2 ═══════════════════════ -->
@@ -559,6 +563,7 @@
   <table>
     <tr><th style="width:38%">O que aparece</th><th>Como resolver</th></tr>
     <tr><td>O menu <b>🎮 Jogos</b> não aparece</td><td>Recarregue a planilha (<span class="kbd">F5</span>) e espere uns 5 segundos. Confira se o código foi salvo no editor (passo 2.2).</td></tr>
+    <tr><td>Na Twitch: "user must have two factor auth enabled to perform this action"</td><td>Ative a autenticação em dois fatores (passo 1.1), recarregue o console e tente de novo.</td></tr>
     <tr><td>"TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET não configurados"</td><td>Revise os nomes das propriedades no passo 2.3: maiúsculas, sem espaços.</td></tr>
     <tr><td>"Falha ao autenticar na Twitch"</td><td>O Client ID ou o Secret está errado, ou o Secret foi regenerado. Gere um novo (passo 1.3) e atualize a propriedade.</td></tr>
     <tr><td>"Ainda faltam N: rode de novo"</td><td>Normal: o Google limita cada execução a 6 minutos. Rode <b>Preencher dados faltantes</b> outra vez.</td></tr>
