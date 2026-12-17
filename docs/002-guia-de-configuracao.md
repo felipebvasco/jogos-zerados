@@ -11,7 +11,7 @@
 
 ## O que foi feito
 
-- **`docs/guia/Guia-de-configuracao.pdf`** (14 páginas, A4), gerado a partir de
+- **`docs/guia/Guia-de-configuracao.pdf`** (13 páginas, A4), gerado a partir de
   `docs/guia/guia-configuracao.html` com o Chromium headless. Seções:
   0. Antes de começar: merge da PR #1 (necessário para a Vercel publicar a `main`) e checklist.
   1. Chaves do IGDB: 2FA na Twitch, registro do app, Client ID e Client Secret.
@@ -42,4 +42,20 @@ cd docs/guia
 
 ## Revisão neutra
 
-_(preenchida após a revisão)_
+Um agente independente conferiu o guia contra o código (`Code.gs`, `src/`, README) e contra a
+documentação oficial (api-docs.igdb.com e vercel.com/docs). Ele também rasterizou e olhou todas as
+páginas do PDF.
+
+**Veredito: aprovado com ressalvas.** Os 3 pedidos foram atendidos. A resposta sobre o localhost foi
+confirmada pela doc do IGDB: *"The OAuth Redirect URL field is not used by IGDB"*. Não há segredos
+expostos. Ressalvas, todas corrigidas:
+
+| # | Ressalva | Correção |
+|---|---|---|
+| 1 | O guia citava a permissão "executar quando você não estiver presente", que o código não pede | Lista trocada pelas permissões reais (planilhas, serviço externo, conteúdo em solicitações) |
+| 2 | Faltavam dois problemas comuns | Linhas sobre `ADMIN_PASSWORD não configurada` e "Não foi possível abrir o arquivo" (várias contas Google) |
+| 3 | Risco de a primeira aba ficar vazia após a importação | Aviso sobre a primeira aba e `SHEET_NAME` no passo 2.3 |
+| 4 | Quebras de página ruins (2.4 separado das ilustrações, p.9 quase vazia, lista "4." solta) | Blocos mantidos juntos e a seção 3 continua na mesma página: 14 → 13 páginas |
+
+Pontos que o revisor marcou como "coerentes, mas não confirmados na doc oficial": os rótulos exatos
+das telas do Apps Script e da Twitch em português. O guia avisa na capa que os textos podem variar um pouco.

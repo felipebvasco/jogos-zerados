@@ -303,7 +303,7 @@
     <tr><td><code>ADMIN_PASSWORD</code></td><td>a senha que o site vai pedir para cadastrar jogos (crie uma nova e forte)</td></tr>
     <tr><td><code>SHEET_NAME</code> <span class="muted">(opcional)</span></td><td>só se os jogos <b>não</b> estiverem na primeira aba: o nome exato da aba, ex.: <code>Página1</code></td></tr>
   </table>
-  <p>4. Clique em <b>Salvar propriedades do script</b> <span class="badge">3</span>.</p>
+  <ol start="4"><li>Clique em <b>Salvar propriedades do script</b> <span class="badge">3</span>.</li></ol>
   <figure>
     <div class="win">
       <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">script.google.com/home/projects/…/settings</div></div>
@@ -323,14 +323,16 @@
     </div>
     <figcaption><span class="tag">Ilustração</span> Fim da página Configurações do projeto.</figcaption>
   </figure>
+  <div class="warn"><b>Em qual aba estão os jogos?</b> O script usa a <b>primeira aba</b> da planilha (a mais à esquerda, embaixo). Se na importação você criou uma aba nova e a primeira ficou vazia (ex.: "Página1"), arraste a aba dos jogos para a primeira posição ou crie a propriedade <code>SHEET_NAME</code> com o nome exato dela.</div>
   <div class="note"><b>Essas informações ficam só no Google.</b> Não aparecem no site nem no GitHub. Para trocar a senha no futuro, basta editar <code>ADMIN_PASSWORD</code> aqui: não precisa reimplantar.</div>
 
   <h3><span class="step-n">2.4</span> Ativar o menu 🎮 Jogos e autorizar</h3>
   <ol>
     <li>Volte para a aba da <b>planilha</b> e <b>recarregue a página</b> (<span class="kbd">F5</span>). Em alguns segundos aparece o menu <b>🎮 Jogos</b> ao lado de "Ajuda".</li>
     <li>Clique em <b>🎮 Jogos → Testar conexão com o IGDB</b>.</li>
-    <li>Na primeira vez, o Google pede autorização. Siga a sequência:</li>
   </ol>
+  <div class="keep">
+  <ol start="3"><li>Na primeira vez, o Google pede autorização. Siga a sequência:</li></ol>
   <div class="two">
     <figure>
       <div class="modal-mock">
@@ -351,8 +353,9 @@
       <figcaption><span class="tag">Ilustração</span> b) Avançado → c) Acessar … (não seguro).</figcaption>
     </figure>
   </div>
+  </div>
   <div class="note"><b>"Não seguro"? Pode confiar.</b> O aviso aparece para <b>todo</b> script pessoal que não passou pela verificação do Google, que é feita para apps públicos. O app é seu, o código está no seu repositório e ele só acessa esta planilha e o IGDB.</div>
-  <p>d) Na tela de permissões ("Ver, editar, criar e excluir planilhas…", "Conectar a um serviço externo", "Permitir que o app seja executado quando você não estiver presente"), clique em <b>Permitir</b>. Se aparecerem caixas de seleção, marque <b>Selecionar tudo</b> e depois <b>Continuar</b>.</p>
+  <p>d) Na tela de permissões (algo como "Ver, editar, criar e excluir suas planilhas", "Conectar a um serviço externo" e "Exibir e executar conteúdo da Web de terceiros em solicitações e barras laterais"), clique em <b>Permitir</b>. Se aparecerem caixas de seleção, marque <b>Selecionar tudo</b> e depois <b>Continuar</b>.</p>
   <p>Depois disso, clique de novo em <b>🎮 Jogos → Testar conexão com o IGDB</b>. Deve aparecer:</p>
   <figure>
     <div class="modal-mock" style="max-width:300px"><p class="small" style="margin:0 0 10px">Conexão OK! Exemplo: Hollow Knight (2017)</p><div class="row" style="justify-content:flex-end"><span class="ui-btn primary">OK</span></div></div>
@@ -443,7 +446,7 @@
 </section>
 
 <!-- ═══════════════════════ 3 ═══════════════════════ -->
-<section class="section">
+<section style="margin-top:26px">
   <h2>3 · Publicar na Vercel</h2>
   <p class="lead">A Vercel pega o código do GitHub, gera o site e o publica num endereço como <code>jogos-zerados.vercel.app</code>. A cada mudança na <code>main</code>, ela publica de novo sozinha.</p>
 
@@ -561,6 +564,8 @@
     <tr><td>"Ainda faltam N: rode de novo"</td><td>Normal: o Google limita cada execução a 6 minutos. Rode <b>Preencher dados faltantes</b> outra vez.</td></tr>
     <tr><td>Site com a faixa amarela "Modo demo"</td><td>A variável <code>VITE_API_URL</code> não foi configurada, ou foi configurada depois do deploy. Veja a nota do passo 3.4 (Redeploy).</td></tr>
     <tr><td>Site mostra "Não foi possível carregar os jogos"</td><td>Teste a URL <code>/exec</code> no navegador (passo 2.7). Se aparecer uma página de login do Google, o "Quem pode acessar" não está como <b>Qualquer pessoa</b>: corrija em <b>Gerenciar implantações</b>.</td></tr>
+    <tr><td>"ADMIN_PASSWORD não configurada no Apps Script."</td><td>Falta a propriedade <code>ADMIN_PASSWORD</code> (passo 2.3). Ela pode ser criada a qualquer momento, sem reimplantar.</td></tr>
+    <tr><td>Ao abrir a URL <code>/exec</code>: "Não foi possível abrir o arquivo"</td><td>Costuma acontecer com várias contas Google logadas no mesmo navegador. Teste numa <b>janela anônima</b>: se funcionar lá, está tudo certo (o site não é afetado).</td></tr>
     <tr><td>"Senha incorreta" ao cadastrar</td><td>Confira o valor de <code>ADMIN_PASSWORD</code> (maiúsculas e minúsculas contam).</td></tr>
     <tr><td>"O IGDB não respondeu: o jogo foi salvo sem capa"</td><td>O jogo foi salvo, só faltam os dados. Mais tarde, rode <b>Preencher dados faltantes</b>.</td></tr>
     <tr><td>Mudei o código do Apps Script e nada mudou no site</td><td>Falta publicar uma <b>Nova versão</b> da implantação (aviso do passo 2.7).</td></tr>
