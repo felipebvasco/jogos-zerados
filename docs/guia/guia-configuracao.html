@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Guia de configuração · Jogos Zerados</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root {
+    --ink: #1b1f2a; --muted: #5d6578; --line: #e3e6ee; --soft: #f5f6fa;
+    --accent: #6d4dff; --accent-soft: #efebff; --ok: #157a4a; --ok-soft: #e7f6ee;
+    --warn: #8a5a00; --warn-soft: #fff5dc; --red: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.5pt/1.55 ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); }
+  h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-size: 19pt; margin: 0 0 4px; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 22px 0 6px; break-after: avoid; display: flex; align-items: center; gap: 8px; }
+  p { margin: 6px 0; }
+  code, .kbd { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  a { color: var(--accent); }
+  ol, ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .section { break-before: page; }
+  .lead { color: var(--muted); margin-bottom: 14px; }
+  .step-n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10pt; font-weight: 700; }
+  .badge { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--red); color: #fff; font-size: 8.5pt; font-weight: 700; flex: none; vertical-align: middle; box-shadow: 0 0 0 2px #fff; }
+  .note, .warn, .ok { border-radius: 10px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; }
+  .note { background: var(--accent-soft); }
+  .warn { background: var(--warn-soft); color: #4d3600; }
+  .ok { background: var(--ok-soft); color: #0d4a2d; }
+  .note b:first-child, .warn b:first-child, .ok b:first-child { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+
+  /* ── Capa ── */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 18mm 6mm 6mm; }
+  .cover-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14pt; }
+  .cover-logo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: linear-gradient(135deg, #8b6cff, #22d3ee); }
+  .cover h1 { font-size: 34pt; margin: 0 0 10px; letter-spacing: -0.03em; }
+  .cover .sub { font-size: 13pt; color: var(--muted); max-width: 140mm; }
+  .toc { list-style: none; padding: 0; margin: 26px 0 0; counter-reset: toc; }
+  .toc li { display: flex; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 11.5pt; }
+  .toc li span:first-child { color: var(--accent); font-weight: 700; width: 22px; }
+  .toc small { color: var(--muted); margin-left: auto; }
+  .cover-foot { color: var(--muted); font-size: 9pt; }
+
+  /* ── Ilustrações de tela ── */
+  figure { margin: 12px 0 14px; break-inside: avoid; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 5px; }
+  figcaption .tag { margin-right: 4px; }
+  .keep { break-inside: avoid; }
+  figcaption .tag { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-weight: 600; }
+  .win { border: 1px solid #cfd4df; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgb(20 25 40 / 0.08); font-size: 9pt; }
+  .win-bar { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #eef0f5; border-bottom: 1px solid #d9dde6; }
+  .dots { display: flex; gap: 5px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: #c9cdd8; display: block; }
+  .url { flex: 1; background: #fff; border-radius: 6px; padding: 3px 10px; color: #6b7285; font-size: 8.5pt; border: 1px solid #dde1ea; }
+  .win-body { padding: 14px; position: relative; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .between { justify-content: space-between; }
+  .grow { flex: 1; }
+  .ui-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 6px; border: 1px solid #cfd4df; background: #fff; font-weight: 600; font-size: 8.5pt; white-space: nowrap; }
+  .ui-btn.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .ui-btn.purple { background: #9146ff; border-color: #9146ff; color: #fff; }
+  .ui-btn.black { background: #111; border-color: #111; color: #fff; }
+  .ui-btn.green { background: #1f883d; border-color: #1f883d; color: #fff; }
+  .ui-input { border: 1px solid #cfd4df; border-radius: 6px; padding: 5px 9px; background: #fff; min-height: 26px; font-size: 8.5pt; color: #333; }
+  .ui-input.focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgb(26 115 232 / 0.15); }
+  .ui-label { font-size: 8pt; color: #5d6578; font-weight: 600; }
+  .ui-menu { position: absolute; background: #fff; border: 1px solid #d5d9e3; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); padding: 5px 0; min-width: 190px; z-index: 2; }
+  .ui-menu div { padding: 5px 14px; display: flex; align-items: center; gap: 8px; }
+  .ui-menu .hl { background: #e8f0fe; font-weight: 600; }
+  .ui-menu hr { border: 0; border-top: 1px solid #e6e8ee; margin: 4px 0; }
+  .hl-box { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 6px; }
+  .sheet-grid { display: grid; grid-template-columns: 26px 26px 150px 80px 50px 60px 1fr; font-size: 8pt; border-top: 1px solid #e2e5ec; }
+  .sheet-grid div { border-right: 1px solid #e2e5ec; border-bottom: 1px solid #e2e5ec; padding: 3px 5px; white-space: nowrap; overflow: hidden; }
+  .sheet-grid .h { background: #f3f4f7; color: #666; text-align: center; }
+  .sheet-grid .b { font-weight: 700; }
+  .menubar { display: flex; gap: 12px; font-size: 8.5pt; padding: 2px 0 8px; color: #333; }
+  .menubar span.on { background: #e8eaed; border-radius: 4px; padding: 0 5px; }
+  .side { width: 46px; background: #f6f7fa; border-right: 1px solid #e3e6ee; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; font-size: 13px; }
+  .side .on { background: #e8f0fe; border-radius: 6px; padding: 2px 6px; }
+  .codebox { background: #fbfbfd; border: 1px solid #e3e6ee; border-radius: 6px; font: 8pt/1.5 ui-monospace, Menlo, monospace; padding: 8px 10px; color: #444; white-space: pre; overflow: hidden; }
+  .codebox .ln { color: #b0b5c2; display: inline-block; width: 18px; }
+  .kv { display: grid; grid-template-columns: 1fr 1.4fr 22px; gap: 6px; align-items: center; }
+  .modal-mock { max-width: 360px; margin: 0 auto; border: 1px solid #d5d9e3; border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.12); padding: 16px 18px; background: #fff; }
+  .modal-mock h4 { margin: 0 0 10px; font-size: 11pt; }
+  .toast-mock { background: #323232; color: #fff; border-radius: 6px; padding: 8px 12px; font-size: 8.5pt; display: inline-block; }
+  .json { background: #fff; font: 8pt/1.5 ui-monospace, Menlo, monospace; color: #333; white-space: pre-wrap; word-break: break-all; }
+  .shot { border: 1px solid #cfd4df; border-radius: 10px; width: 100%; display: block; box-shadow: 0 4px 14px rgb(20 25 40 / 0.08); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.5pt; }
+  .tw-dark { background: #0e0e10; color: #efeff1; }
+  .tw-dark .ui-input { background: #18181b; border-color: #3a3a3d; color: #efeff1; }
+  .tw-dark .ui-label { color: #adadb8; }
+  .vc { background: #fafafa; }
+  .check { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #9146ff; vertical-align: -1px; margin-right: 4px; }
+  .check.on { background: #9146ff; box-shadow: inset 0 0 0 2px #0e0e10; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ CAPA ═══════════════════════ -->
+<section class="cover">
+  <div class="cover-brand"><div class="cover-logo">🎮</div> Jogos Zerados</div>
+  <div>
+    <h1>Guia de configuração</h1>
+    <p class="sub">Passo a passo para ligar a sua planilha ao IGDB, transformar o Apps Script numa API e publicar o site na Vercel, sem servidor e sem custo.</p>
+    <ol class="toc">
+      <li><span>0</span> Antes de começar <small>aprovar a PR #1 · checklist</small></li>
+      <li><span>1</span> Chaves do IGDB (Twitch) <small>Client ID e Client Secret</small></li>
+      <li><span>2</span> Apps Script <small>código, propriedades, capas e implantação</small></li>
+      <li><span>3</span> Publicar na Vercel <small>importar, variável e deploy</small></li>
+      <li><span>4</span> Usando no dia a dia <small>cadastrar, corrigir capas, atualizar</small></li>
+      <li><span>5</span> Problemas comuns <small>e como resolver</small></li>
+    </ol>
+  </div>
+  <div class="cover-foot">
+    <p><b>Sobre as imagens:</b> as telas do Google, da Twitch, do GitHub e da Vercel são <b>ilustrações</b> feitas para este guia, com os botões e campos reais nas posições aproximadas. As cores e os detalhes podem variar um pouco, porque esses serviços mudam o visual de tempos em tempos. As imagens do site Jogos Zerados são capturas reais.</p>
+    <p>Versão de 17/12/2026 · repositório <b>github.com/felipebvasco/jogos-zerados</b></p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 0 ═══════════════════════ -->
+<section class="section">
+  <h2>0 · Antes de começar</h2>
+  <p class="lead">Duas coisas rápidas: aprovar o código no GitHub e conferir se você tem tudo em mãos.</p>
+
+  <h3><span class="step-n">0.1</span> Aprovar a PR #1 (merge)</h3>
+  <p>Hoje o código do site ainda está numa <i>pull request</i>, esperando sua aprovação. A Vercel publica o que está na branch <code>main</code>, então faça o merge primeiro:</p>
+  <ol>
+    <li>Abra <b>github.com/felipebvasco/jogos-zerados/pull/1</b>.</li>
+    <li>Leia a descrição e, se estiver de acordo, role até o fim e clique em <b>Merge pull request</b> <span class="badge">1</span>.</li>
+    <li>Confirme em <b>Confirm merge</b> <span class="badge">2</span>.</li>
+  </ol>
+  <figure>
+    <div class="win">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">github.com/felipebvasco/jogos-zerados/pull/1</div></div>
+      <div class="win-body">
+        <div style="font-size:13pt;font-weight:600">feat: versão inicial do Jogos Zerados <span class="muted">#1</span></div>
+        <div class="row small" style="margin:6px 0 12px"><span class="ui-btn green" style="border-radius:20px;padding:2px 10px">⇄ Open</span><span class="muted">felipebvasco quer fazer merge de 3 commits em <code>main</code> a partir de <code>feat/versao-inicial</code></span></div>
+        <div style="border:1px solid #d0d7de;border-radius:8px;padding:12px">
+          <div class="row" style="gap:10px"><span style="color:#1f883d;font-size:14pt">✓</span><div><b>This branch has no conflicts with the base branch</b><div class="muted small">Merging can be performed automatically.</div></div></div>
+          <div class="row" style="margin-top:10px"><span class="ui-btn green hl-box">Merge pull request ▾</span><span class="badge">1</span><span class="grow"></span><span class="ui-btn green">Confirm merge</span><span class="badge">2</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> O botão verde fica no fim da página da PR. Depois do primeiro clique, ele vira "Confirm merge".</figcaption>
+  </figure>
+  <div class="note"><b>E a PR #2?</b> Ela traz este guia. Faça o merge dela também. A ordem não importa: se a #1 for primeiro, o GitHub ajusta a #2 sozinho.</div>
+
+  <h3><span class="step-n">0.2</span> Checklist</h3>
+  <table>
+    <tr><th style="width:34px"></th><th>Item</th><th>Onde</th></tr>
+    <tr><td>✅</td><td>Planilha importada no Google Sheets (colunas <code>#</code>, <code>Jogo</code>, <code>Plataforma</code>, …, <code>Status</code>)</td><td>Você já fez</td></tr>
+    <tr><td>☐</td><td>Conta na Twitch com <b>autenticação em dois fatores</b> ativa</td><td>Seção 1</td></tr>
+    <tr><td>☐</td><td>Uma <b>senha</b> só para cadastrar jogos pelo site (não reutilize a de outras contas)</td><td>Seção 2.3</td></tr>
+    <tr><td>☐</td><td>Conta na Vercel (entrar com o GitHub)</td><td>Seção 3</td></tr>
+  </table>
+  <div class="ok"><b>Tempo estimado:</b> cerca de 30 minutos no total. A parte mais demorada é o script buscar as capas dos 110 jogos, uns 2 minutos, e ele faz isso sozinho.</div>
+</section>
+
+<!-- ═══════════════════════ 1 ═══════════════════════ -->
+<section class="section">
+  <h2>1 · Chaves do IGDB (Twitch)</h2>
+  <p class="lead">O IGDB, banco de dados de jogos de onde vêm as capas e os gêneros, pertence à Twitch. O acesso é gratuito para uso não comercial. Você precisa de duas informações: o <b>Client ID</b> e o <b>Client Secret</b>.</p>
+
+  <h3><span class="step-n">1.1</span> Ativar a autenticação em dois fatores</h3>
+  <p>A Twitch só deixa criar apps com a verificação em duas etapas ligada. Se você já usa, pule para o 1.2.</p>
+  <ol>
+    <li>Entre em <b>twitch.tv</b> e faça login (ou crie uma conta gratuita).</li>
+    <li>Clique na sua foto → <b>Configurações</b> → aba <b>Segurança e privacidade</b>.</li>
+    <li>Em <b>Autenticação de dois fatores</b>, clique em <b>Configurar autenticação de dois fatores</b> e siga as instruções (celular + app autenticador).</li>
+  </ol>
+
+  <h3><span class="step-n">1.2</span> Registrar o aplicativo</h3>
+  <ol>
+    <li>Acesse <b>dev.twitch.tv/console/apps</b>, entre com a mesma conta e clique em <b>+ Register Your Application</b>.</li>
+    <li>Preencha o formulário:
+      <ul>
+        <li><b>Name</b> <span class="badge">1</span>: precisa ser único na Twitch inteira, ex.: <code>jogos-zerados-felipe</code>.</li>
+        <li><b>OAuth Redirect URLs</b> <span class="badge">2</span>: <code>http://localhost</code>. Depois clique em <b>Add</b>.</li>
+        <li><b>Category</b> <span class="badge">3</span>: <code>Website Integration</code>.</li>
+        <li><b>Client Type</b> <span class="badge">4</span>: <b>Confidential</b>.</li>
+      </ul>
+    </li>
+    <li>Marque o "Não sou um robô" e clique em <b>Create</b> <span class="badge">5</span>.</li>
+  </ol>
+  <figure>
+    <div class="win tw-dark">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">dev.twitch.tv/console/apps/create</div></div>
+      <div class="win-body tw-dark">
+        <div style="font-size:12pt;font-weight:700;margin-bottom:10px">Register Your Application</div>
+        <div class="col" style="max-width:380px">
+          <div class="col" style="gap:3px"><span class="ui-label">Name</span><div class="row"><div class="ui-input grow hl-box">jogos-zerados-felipe</div><span class="badge">1</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">OAuth Redirect URLs</span><div class="row"><div class="ui-input grow hl-box">http://localhost</div><span class="ui-btn purple">Add</span><span class="badge">2</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Category</span><div class="row"><div class="ui-input grow hl-box">Website Integration ▾</div><span class="badge">3</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Client Type</span><div class="row small"><span class="hl-box" style="padding:2px 6px"><span class="check on"></span>Confidential</span><span style="margin-left:10px"><span class="check"></span>Public</span><span class="badge" style="margin-left:6px">4</span></div></div>
+          <div class="row" style="margin-top:4px"><div class="ui-input" style="background:#f9f9f9;color:#555;border-color:#ccc">☐ Não sou um robô</div><span class="grow"></span><span class="ui-btn purple hl-box">Create</span><span class="badge">5</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Formulário de registro. O console da Twitch é em inglês.</figcaption>
+  </figure>
+  <div class="note"><b>Por que <code>http://localhost</code>?</b> Esse endereço só seria usado se alguém fizesse login com a Twitch no seu site, e isso não acontece. O Apps Script conversa direto com o IGDB usando o Client ID e o Secret. Por isso <b>não é preciso trocar pelo endereço da Vercel</b>.</div>
+
+  <h3><span class="step-n">1.3</span> Copiar o Client ID e gerar o Client Secret</h3>
+  <ol>
+    <li>Na lista <b>Applications</b>, clique em <b>Manage</b> ao lado do app criado.</li>
+    <li>Copie o <b>Client ID</b> <span class="badge">1</span> e guarde num bloco de notas.</li>
+    <li>Clique em <b>New Secret</b> <span class="badge">2</span>, confirme e copie o <b>Client Secret</b> que aparecer.</li>
+  </ol>
+  <figure>
+    <div class="win tw-dark">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">dev.twitch.tv/console/apps/…</div></div>
+      <div class="win-body tw-dark">
+        <div class="col" style="max-width:420px">
+          <div class="col" style="gap:3px"><span class="ui-label">Client ID</span><div class="row"><div class="ui-input grow hl-box">k3x9q…………………p2m</div><span class="badge">1</span></div></div>
+          <div class="col" style="gap:3px"><span class="ui-label">Client Secret</span><div class="row"><div class="ui-input grow">8fz1……………………w7c</div><span class="ui-btn purple hl-box">New Secret</span><span class="badge">2</span></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Página "Manage" do aplicativo.</figcaption>
+  </figure>
+  <div class="warn"><b>Trate o Client Secret como uma senha.</b> Não mande por chat, não coloque no código nem no GitHub. Ele só vai ficar guardado no Apps Script (passo 2.3). Se ele vazar, clique em <b>New Secret</b> de novo: o antigo deixa de funcionar.</div>
+</section>
+
+<!-- ═══════════════════════ 2 ═══════════════════════ -->
+<section class="section">
+  <h2>2 · Apps Script</h2>
+  <p class="lead">O Apps Script é um pequeno programa que roda nos servidores do Google, preso à sua planilha. Ele lê e grava os jogos, consulta o IGDB e responde ao site.</p>
+
+  <h3><span class="step-n">2.1</span> Abrir o editor</h3>
+  <p>Na sua planilha, clique em <b>Extensões</b> <span class="badge">1</span> → <b>Apps Script</b> <span class="badge">2</span>. Uma nova aba abre com o editor.</p>
+  <figure>
+    <div class="win">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">docs.google.com/spreadsheets/d/…</div></div>
+      <div class="win-body" style="padding-bottom:70px">
+        <div style="font-size:11pt;margin-bottom:2px">Jogos Zerados</div>
+        <div class="menubar"><span>Arquivo</span><span>Editar</span><span>Ver</span><span>Inserir</span><span>Formatar</span><span>Dados</span><span>Ferramentas</span><span class="on hl-box">Extensões</span><span class="badge" style="margin-left:-6px">1</span><span>Ajuda</span></div>
+        <div class="ui-menu" style="left:300px;top:56px">
+          <div>Complementos ›</div><div>Macros ›</div><div class="hl">Apps Script <span class="badge">2</span></div><div>AppSheet ›</div>
+        </div>
+        <div class="sheet-grid">
+          <div class="h"></div><div class="h">A</div><div class="h">B</div><div class="h">C</div><div class="h">D</div><div class="h">E</div><div class="h">…</div>
+          <div class="h">1</div><div class="b">#</div><div class="b">Jogo</div><div class="b">Plataforma</div><div class="b">Horas</div><div class="b">Zerado em</div><div class="b">IGDB ID …</div>
+          <div class="h">2</div><div>1</div><div>Super Mario World</div><div>SNES</div><div></div><div></div><div></div>
+          <div class="h">3</div><div>2</div><div>Pokemon Fire red</div><div>GBA</div><div></div><div></div><div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Menu Extensões do Google Sheets.</figcaption>
+  </figure>
+
+  <h3><span class="step-n">2.2</span> Colar o código</h3>
+  <ol>
+    <li>No topo do editor, clique em <b>Projeto sem título</b> <span class="badge">1</span> e renomeie para <code>Jogos Zerados API</code>.</li>
+    <li>Pegue o código em <b>github.com/felipebvasco/jogos-zerados/blob/main/apps-script/Code.gs</b>, e clique no ícone <b>Copy raw file</b> (⧉), no canto superior direito do código. Ele também está na pasta do projeto, em <code>apps-script/Code.gs</code>.</li>
+    <li>No editor, clique dentro do arquivo <b>Código.gs</b> <span class="badge">2</span>, apague tudo (<span class="kbd">Ctrl+A</span>, <span class="kbd">Delete</span>) e cole (<span class="kbd">Ctrl+V</span>).</li>
+    <li>Salve com o ícone de disquete 💾 <span class="badge">3</span> ou <span class="kbd">Ctrl+S</span>.</li>
+  </ol>
+  <figure>
+    <div class="win">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">script.google.com/home/projects/…/edit</div></div>
+      <div class="row" style="align-items:stretch;gap:0">
+        <div class="side"><span title="Visão geral">ⓘ</span><span class="on">‹›</span><span>⏰</span><span>≡</span><span>⚙️</span></div>
+        <div class="win-body grow">
+          <div class="row between" style="margin-bottom:10px">
+            <div class="row"><b class="hl-box" style="padding:0 4px">Projeto sem título</b><span class="badge">1</span></div>
+            <div class="row"><span class="ui-btn primary">Implantar ▾</span></div>
+          </div>
+          <div class="row" style="align-items:flex-start;gap:12px">
+            <div class="col small" style="width:120px"><b class="muted">Arquivos ＋</b><div class="hl-box" style="background:#e8f0fe;padding:3px 6px">Código.gs</div><span class="badge">2</span></div>
+            <div class="grow">
+              <div class="row small" style="margin-bottom:6px;gap:12px"><span class="hl-box">💾</span><span class="badge">3</span><span>▶ Executar</span><span>🐞 Depurar</span><span class="ui-input" style="min-height:0;padding:1px 6px">doGet ▾</span></div>
+<div class="codebox"><span class="ln">1</span>/**
+<span class="ln">2</span> * Jogos Zerados — API em Google Apps Script
+<span class="ln">3</span> *
+<span class="ln">4</span> * - doGet  → devolve todos os jogos da planilha em JSON
+<span class="ln">5</span> * - doPost → ações protegidas por senha …
+<span class="ln">…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Editor do Apps Script, com a barra lateral à esquerda (a engrenagem ⚙️ é usada no próximo passo).</figcaption>
+  </figure>
+
+  <h3><span class="step-n">2.3</span> Guardar as chaves e a senha (Propriedades do script)</h3>
+  <ol>
+    <li>Na barra lateral esquerda, clique na engrenagem <b>⚙️ Configurações do projeto</b> <span class="badge">1</span>.</li>
+    <li>Role até o fim, em <b>Propriedades do script</b>, e clique em <b>Adicionar propriedade do script</b> <span class="badge">2</span>.</li>
+    <li>Crie as três propriedades abaixo. Os nomes devem ser escritos <b>exatamente</b> assim, em maiúsculas:</li>
+  </ol>
+  <table>
+    <tr><th>Propriedade</th><th>Valor</th></tr>
+    <tr><td><code>TWITCH_CLIENT_ID</code></td><td>o Client ID do passo 1.3</td></tr>
+    <tr><td><code>TWITCH_CLIENT_SECRET</code></td><td>o Client Secret do passo 1.3</td></tr>
+    <tr><td><code>ADMIN_PASSWORD</code></td><td>a senha que o site vai pedir para cadastrar jogos (crie uma nova e forte)</td></tr>
+    <tr><td><code>SHEET_NAME</code> <span class="muted">(opcional)</span></td><td>só se os jogos <b>não</b> estiverem na primeira aba: o nome exato da aba, ex.: <code>Página1</code></td></tr>
+  </table>
+  <p>4. Clique em <b>Salvar propriedades do script</b> <span class="badge">3</span>.</p>
+  <figure>
+    <div class="win">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">script.google.com/home/projects/…/settings</div></div>
+      <div class="row" style="align-items:stretch;gap:0">
+        <div class="side"><span>ⓘ</span><span>‹›</span><span>⏰</span><span>≡</span><span class="on hl-box">⚙️</span><span class="badge">1</span></div>
+        <div class="win-body grow">
+          <b>Propriedades do script</b>
+          <div class="kv" style="margin-top:8px">
+            <span class="ui-label">Propriedade</span><span class="ui-label">Valor</span><span></span>
+            <div class="ui-input">TWITCH_CLIENT_ID</div><div class="ui-input">k3x9q……p2m</div><span>🗑</span>
+            <div class="ui-input">TWITCH_CLIENT_SECRET</div><div class="ui-input">8fz1……w7c</div><span>🗑</span>
+            <div class="ui-input focus">ADMIN_PASSWORD</div><div class="ui-input focus">••••••••••••</div><span>🗑</span>
+          </div>
+          <div class="row" style="margin-top:10px"><span class="ui-btn hl-box">Adicionar propriedade do script</span><span class="badge">2</span><span class="grow"></span><span class="ui-btn primary hl-box">Salvar propriedades do script</span><span class="badge">3</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Fim da página Configurações do projeto.</figcaption>
+  </figure>
+  <div class="note"><b>Essas informações ficam só no Google.</b> Não aparecem no site nem no GitHub. Para trocar a senha no futuro, basta editar <code>ADMIN_PASSWORD</code> aqui: não precisa reimplantar.</div>
+
+  <h3><span class="step-n">2.4</span> Ativar o menu 🎮 Jogos e autorizar</h3>
+  <ol>
+    <li>Volte para a aba da <b>planilha</b> e <b>recarregue a página</b> (<span class="kbd">F5</span>). Em alguns segundos aparece o menu <b>🎮 Jogos</b> ao lado de "Ajuda".</li>
+    <li>Clique em <b>🎮 Jogos → Testar conexão com o IGDB</b>.</li>
+    <li>Na primeira vez, o Google pede autorização. Siga a sequência:</li>
+  </ol>
+  <div class="two">
+    <figure>
+      <div class="modal-mock">
+        <h4>Autorização necessária</h4>
+        <p class="small muted">Um script anexado a este documento precisa da sua permissão para ser executado.</p>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><span class="ui-btn">Cancelar</span><span class="ui-btn primary hl-box">Continuar</span><span class="badge">a</span></div>
+      </div>
+      <figcaption><span class="tag">Ilustração</span> a) Clique em Continuar e escolha sua conta Google.</figcaption>
+    </figure>
+    <figure>
+      <div class="modal-mock">
+        <h4>⚠️ O Google não verificou este app</h4>
+        <p class="small muted">O app está solicitando acesso a informações confidenciais…</p>
+        <p class="small"><span class="hl-box" style="color:#1a73e8">Avançado</span> <span class="badge">b</span></p>
+        <p class="small" style="color:#1a73e8"><span class="hl-box">Acessar Jogos Zerados API (não seguro)</span> <span class="badge">c</span></p>
+        <div class="row" style="justify-content:flex-end"><span class="ui-btn primary">Voltar à segurança</span></div>
+      </div>
+      <figcaption><span class="tag">Ilustração</span> b) Avançado → c) Acessar … (não seguro).</figcaption>
+    </figure>
+  </div>
+  <div class="note"><b>"Não seguro"? Pode confiar.</b> O aviso aparece para <b>todo</b> script pessoal que não passou pela verificação do Google, que é feita para apps públicos. O app é seu, o código está no seu repositório e ele só acessa esta planilha e o IGDB.</div>
+  <p>d) Na tela de permissões ("Ver, editar, criar e excluir planilhas…", "Conectar a um serviço externo", "Permitir que o app seja executado quando você não estiver presente"), clique em <b>Permitir</b>. Se aparecerem caixas de seleção, marque <b>Selecionar tudo</b> e depois <b>Continuar</b>.</p>
+  <p>Depois disso, clique de novo em <b>🎮 Jogos → Testar conexão com o IGDB</b>. Deve aparecer:</p>
+  <figure>
+    <div class="modal-mock" style="max-width:300px"><p class="small" style="margin:0 0 10px">Conexão OK! Exemplo: Hollow Knight (2017)</p><div class="row" style="justify-content:flex-end"><span class="ui-btn primary">OK</span></div></div>
+    <figcaption style="text-align:center"><span class="tag">Ilustração</span> Se aparecer um erro, veja a seção 5.</figcaption>
+  </figure>
+
+  <h3><span class="step-n">2.5</span> Buscar capas e dados dos 110 jogos</h3>
+  <ol>
+    <li>Clique em <b>🎮 Jogos → Preencher dados faltantes</b>.</li>
+    <li>Aguarde cerca de 1 a 2 minutos. As colunas <code>Capa</code>, <code>Gêneros</code>, <code>Ano</code> etc. vão sendo preenchidas e, no fim, aparece um aviso no canto inferior direito:</li>
+  </ol>
+  <figure>
+    <div class="toast-mock">🎮 Jogos — 110 jogo(s) processado(s), 3 não encontrado(s) (preencha o IGDB ID e apague o Status).</div>
+    <figcaption><span class="tag">Ilustração</span> Os números vão variar. Se aparecer "Ainda faltam N: rode de novo", é só clicar outra vez.</figcaption>
+  </figure>
+  <p>3. Confira a coluna <code>Status</code>: <b>OK</b> quer dizer que encontrou, e <b>Não encontrado</b> quer dizer que vale corrigir (veja a seção 4.2). Também vale passar o olho em jogos com nomes parecidos, como os "Resident Evil", para ver se a capa é a certa.</p>
+</section>
+
+<section class="section">
+  <h3 style="margin-top:0"><span class="step-n">2.6</span> Implantar como App da Web</h3>
+  <p>Esse é o passo que cria o endereço (URL) que o site vai usar.</p>
+  <ol>
+    <li>No editor do Apps Script, clique no botão azul <b>Implantar</b> <span class="badge">1</span> → <b>Nova implantação</b> <span class="badge">2</span>.</li>
+    <li>Ao lado de "Selecionar tipo", clique na engrenagem ⚙️ <span class="badge">3</span> → <b>App da Web</b>.</li>
+    <li>Preencha:
+      <ul>
+        <li><b>Descrição</b>: <code>v1</code></li>
+        <li><b>Executar como</b> <span class="badge">4</span>: <b>Eu</b> (seu e-mail). Isso permite que o script grave na <b>sua</b> planilha.</li>
+        <li><b>Quem pode acessar</b> <span class="badge">5</span>: <b>Qualquer pessoa</b>. Isso permite que o site leia a lista sem login. O cadastro continua protegido pela senha.</li>
+      </ul>
+    </li>
+    <li>Clique em <b>Implantar</b> <span class="badge">6</span>. Se pedir autorização de novo, repita o 2.4.</li>
+    <li>Copie a <b>URL do app da Web</b> <span class="badge">7</span>, que termina em <code>/exec</code>, e guarde.</li>
+  </ol>
+  <div class="two">
+    <figure>
+      <div class="win">
+        <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">script.google.com/…/edit</div></div>
+        <div class="win-body" style="height:150px">
+          <div class="row between"><b>Jogos Zerados API</b><div class="row"><span class="ui-btn primary hl-box">Implantar ▾</span><span class="badge">1</span></div></div>
+          <div class="ui-menu" style="right:14px;top:44px">
+            <div class="hl">Nova implantação <span class="badge">2</span></div><div>Gerenciar implantações</div><div>Testar implantações</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><span class="tag">Ilustração</span> Botão Implantar, no canto superior direito.</figcaption>
+    </figure>
+    <figure>
+      <div class="win">
+        <div class="win-body">
+          <div class="row between"><b>Nova implantação</b><span>✕</span></div>
+          <div class="row small" style="margin:8px 0"><span class="muted">Selecionar tipo</span><span class="hl-box">⚙️</span><span class="badge">3</span><span class="ui-input" style="min-height:0">App da Web</span></div>
+          <div class="col" style="gap:6px">
+            <div class="col" style="gap:2px"><span class="ui-label">Descrição</span><div class="ui-input">v1</div></div>
+            <div class="col" style="gap:2px"><span class="ui-label">Executar como</span><div class="row"><div class="ui-input grow hl-box">Eu (seu@gmail.com) ▾</div><span class="badge">4</span></div></div>
+            <div class="col" style="gap:2px"><span class="ui-label">Quem pode acessar</span><div class="row"><div class="ui-input grow hl-box">Qualquer pessoa ▾</div><span class="badge">5</span></div></div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="ui-btn">Cancelar</span><span class="ui-btn primary hl-box">Implantar</span><span class="badge">6</span></div>
+        </div>
+      </div>
+      <figcaption><span class="tag">Ilustração</span> Janela "Nova implantação".</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="win">
+      <div class="win-body">
+        <b>Nova implantação</b>
+                <div class="col" style="gap:2px"><span class="ui-label">ID da implantação</span><div class="ui-input">AKfycbx……</div></div>
+        <div class="col" style="gap:2px;margin-top:6px"><span class="ui-label">App da Web · URL</span><div class="row"><div class="ui-input grow hl-box">https://script.google.com/macros/s/AKfycbx……/exec</div><span class="ui-btn">⧉ Copiar</span><span class="badge">7</span></div></div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="ui-btn primary">Concluído</span></div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Copie a URL do <b>App da Web</b> (não o "ID da implantação" nem o link da "Biblioteca").</figcaption>
+  </figure>
+
+  <div class="keep">
+  <h3><span class="step-n">2.7</span> Testar a URL</h3>
+  <p>Cole a URL <code>/exec</code> na barra de endereço do navegador. Você deve ver um texto parecido com este:</p>
+  <figure>
+    <div class="win">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">script.googleusercontent.com/macros/echo?…</div></div>
+      <div class="win-body json">{"games":[{"id":1,"name":"Super Mario World","platform":"SNES","hours":null,"finishedAt":null,"igdbId":1070,"cover":"https://images.igdb.com/igdb/image/upload/t_cover_big/….jpg","genres":["Platform"],"year":1990, …</div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> O endereço muda sozinho para "googleusercontent". Isso é normal.</figcaption>
+  </figure>
+  </div>
+  <div class="warn"><b>Se um dia você mudar o código do Apps Script:</b> use <b>Implantar → Gerenciar implantações</b> → ✏️ (editar) → em Versão, escolha <b>Nova versão</b> → <b>Implantar</b>. Assim a URL continua a mesma. Se usar "Nova implantação", nasce uma URL diferente e o site para de funcionar até você trocá-la na Vercel.</div>
+</section>
+
+<!-- ═══════════════════════ 3 ═══════════════════════ -->
+<section class="section">
+  <h2>3 · Publicar na Vercel</h2>
+  <p class="lead">A Vercel pega o código do GitHub, gera o site e o publica num endereço como <code>jogos-zerados.vercel.app</code>. A cada mudança na <code>main</code>, ela publica de novo sozinha.</p>
+
+  <h3><span class="step-n">3.1</span> Criar a conta</h3>
+  <ol>
+    <li>Acesse <b>vercel.com/signup</b>.</li>
+    <li>Escolha o plano <b>Hobby</b> (gratuito, para projetos pessoais, sem fins comerciais) e informe seu nome.</li>
+    <li>Clique em <b>Continue with GitHub</b> e autorize. Usar a conta do GitHub facilita o passo seguinte.</li>
+  </ol>
+
+  <h3><span class="step-n">3.2</span> Importar o repositório</h3>
+  <ol>
+    <li>No painel da Vercel, clique em <b>Add New…</b> <span class="badge">1</span> → <b>Project</b>.</li>
+    <li>Em <b>Import Git Repository</b>, procure <code>jogos-zerados</code> e clique em <b>Import</b> <span class="badge">2</span>.
+      <br /><span class="small muted">Se o repositório não aparecer, clique em <b>Adjust GitHub App Permissions</b> (ou "Install") e dê acesso a ele.</span></li>
+  </ol>
+  <figure>
+    <div class="win vc">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">vercel.com/new</div></div>
+      <div class="win-body vc">
+        <div class="row between" style="margin-bottom:10px"><b style="font-size:12pt">Let's build something new</b><div class="row"><span class="ui-btn black hl-box">Add New… ▾</span><span class="badge">1</span></div></div>
+        <div style="border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:10px;max-width:420px">
+          <b>Import Git Repository</b>
+          <div class="ui-input" style="margin:8px 0">🔍 jogos-zerados</div>
+          <div class="row between" style="padding:6px 0;border-top:1px solid #eee"><span>📁 <b>jogos-zerados</b> <span class="muted small">· 2m ago</span></span><div class="row"><span class="ui-btn black hl-box">Import</span><span class="badge">2</span></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> Tela de novo projeto da Vercel (em inglês).</figcaption>
+  </figure>
+
+  <h3><span class="step-n">3.3</span> Configurar e publicar</h3>
+  <ol>
+    <li>Na tela <b>Configure Project</b>, confira se o <b>Framework Preset</b> <span class="badge">1</span> está como <b>Vite</b>. Ele é detectado sozinho, então não mexa em Build/Output.</li>
+    <li>Abra <b>Environment Variables</b> <span class="badge">2</span> e adicione:
+      <ul>
+        <li><b>Key</b>: <code>VITE_API_URL</code></li>
+        <li><b>Value</b>: a URL <code>/exec</code> do passo 2.6</li>
+      </ul>
+      e clique em <b>Add</b>.
+    </li>
+    <li>Clique em <b>Deploy</b> <span class="badge">3</span> e aguarde, normalmente menos de 1 minuto.</li>
+  </ol>
+  <figure>
+    <div class="win vc">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">vercel.com/new/import?…</div></div>
+      <div class="win-body vc">
+        <div style="border:1px solid #e5e5e5;border-radius:8px;background:#fff;padding:12px;max-width:470px;margin:0 auto" class="col">
+          <b style="font-size:12pt">Configure Project</b>
+          <div class="col" style="gap:2px"><span class="ui-label">Project Name</span><div class="ui-input">jogos-zerados</div></div>
+          <div class="col" style="gap:2px"><span class="ui-label">Framework Preset</span><div class="row"><div class="ui-input grow hl-box">⚡ Vite</div><span class="badge">1</span></div></div>
+          <div class="ui-input muted">› Root Directory · ./</div>
+          <div class="ui-input muted">› Build and Output Settings</div>
+          <div class="hl-box" style="border:1px solid #e5e5e5;border-radius:6px;padding:8px">
+            <div class="row between"><b>⌄ Environment Variables</b><span class="badge">2</span></div>
+            <div class="row" style="margin-top:6px"><div class="col grow" style="gap:2px"><span class="ui-label">Key</span><div class="ui-input">VITE_API_URL</div></div><div class="col grow" style="gap:2px"><span class="ui-label">Value</span><div class="ui-input">https://script.google.com/macros/s/…/exec</div></div></div>
+            <div class="row" style="justify-content:flex-end;margin-top:6px"><span class="ui-btn">＋ Add</span></div>
+          </div>
+          <div class="row"><span class="ui-btn black hl-box grow" style="justify-content:center">Deploy</span><span class="badge">3</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="tag">Ilustração</span> O nome da variável precisa ser exatamente <code>VITE_API_URL</code>.</figcaption>
+  </figure>
+
+  <h3><span class="step-n">3.4</span> Pronto!</h3>
+  <p>Aparece a tela de parabéns. Clique em <b>Continue to Dashboard</b> e, em <b>Domains</b>, você verá o endereço do site, por exemplo <code>jogos-zerados.vercel.app</code>. Se o nome já estiver em uso, a Vercel adiciona um sufixo. Abra-o: as capas devem aparecer e a faixa amarela de "Modo demo" deve ter sumido.</p>
+  <div class="note"><b>Atualizações automáticas:</b> todo merge na <code>main</code> do GitHub gera um novo deploy sozinho. Cada PR aberta também ganha um link de <i>preview</i>, para ver a mudança antes de aprovar.<br />
+  <b>Trocou a variável <code>VITE_API_URL</code>?</b> Vá em <b>Settings → Environment Variables</b>, edite, e depois em <b>Deployments</b> → <b>⋯</b> no último deploy → <b>Redeploy</b>. A variável só vale a partir do deploy seguinte.</div>
+</section>
+
+<!-- ═══════════════════════ 4 ═══════════════════════ -->
+<section class="section">
+  <h2>4 · Usando no dia a dia</h2>
+  <p class="lead">As imagens desta seção são capturas reais do site, em modo demo, por isso ainda sem capas.</p>
+  <figure>
+    <img class="shot" src="img/site-colecao.png" alt="Tela Coleção do site" />
+    <figcaption><span class="tag">Captura real</span> Coleção: busca (atalho <span class="kbd">/</span>), gêneros, ordenação, filtro por plataforma e o botão <b>＋ Adicionar</b> no canto superior direito.</figcaption>
+  </figure>
+
+  <h3><span class="step-n">4.1</span> Cadastrar um jogo zerado pelo site</h3>
+  <ol>
+    <li>Clique em <b>＋ Adicionar</b>.</li>
+    <li>Preencha <b>Nome</b> e <b>Plataforma</b> (a plataforma sugere as que você já usa). <b>Horas jogadas</b> e <b>Zerado em</b> são opcionais.</li>
+    <li>Digite a <b>senha</b> (<code>ADMIN_PASSWORD</code>). O site lembra dela até você fechar o navegador.</li>
+    <li>Clique em <b>Buscar no IGDB</b> e escolha a capa certa entre as opções. Se nenhuma servir, escolha "Nenhum destes".</li>
+    <li>Clique em <b>Salvar</b>. O jogo aparece no site e uma nova linha surge na planilha, já com capa e dados.</li>
+  </ol>
+
+  <h3><span class="step-n">4.2</span> Corrigir uma capa errada ou um jogo "Não encontrado"</h3>
+  <ol>
+    <li>Procure o jogo em <b>igdb.com</b> e abra a página dele. O número <b>IGDB ID</b> aparece na página do jogo.</li>
+    <li>Na planilha, cole esse número na coluna <code>IGDB ID</code> da linha do jogo.</li>
+    <li>Deixe o cursor em qualquer célula dessa linha e clique em <b>🎮 Jogos → Atualizar linha selecionada</b>.</li>
+  </ol>
+  <p class="small muted">Para refazer a busca pelo nome, por exemplo depois de corrigir um erro de digitação, apague o <code>IGDB ID</code> antes do passo 3. Nomes que provavelmente vão precisar disso: <i>Very Very Vallet</i> (o certo é <i>Valet</i>) e <i>Mario Tennis: World Open</i> (o certo é <i>Mario Tennis Open</i>).</p>
+
+  <h3><span class="step-n">4.3</span> Adicionar ou editar direto na planilha</h3>
+  <p>Também pode! Preencha <code>Jogo</code> e <code>Plataforma</code> (e, se quiser, <code>Horas</code> e <code>Zerado em</code>), deixe o <code>Status</code> vazio e rode <b>🎮 Jogos → Preencher dados faltantes</b>. Para que o jogo apareça corretamente em "Mais recentes", coloque também o próximo número na coluna <code>#</code>.</p>
+
+  <figure>
+    <img class="shot" src="img/site-estatisticas.png" alt="Tela Estatísticas do site" />
+    <figcaption><span class="tag">Captura real</span> Estatísticas. Gêneros, décadas e horas aparecem quando a planilha tiver esses dados. Clicar numa barra filtra a coleção.</figcaption>
+  </figure>
+</section>
+
+<!-- ═══════════════════════ 5 ═══════════════════════ -->
+<section class="section">
+  <h2>5 · Problemas comuns</h2>
+  <table>
+    <tr><th style="width:38%">O que aparece</th><th>Como resolver</th></tr>
+    <tr><td>O menu <b>🎮 Jogos</b> não aparece</td><td>Recarregue a planilha (<span class="kbd">F5</span>) e espere uns 5 segundos. Confira se o código foi salvo no editor (passo 2.2).</td></tr>
+    <tr><td>"TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET não configurados"</td><td>Revise os nomes das propriedades no passo 2.3: maiúsculas, sem espaços.</td></tr>
+    <tr><td>"Falha ao autenticar na Twitch"</td><td>O Client ID ou o Secret está errado, ou o Secret foi regenerado. Gere um novo (passo 1.3) e atualize a propriedade.</td></tr>
+    <tr><td>"Ainda faltam N: rode de novo"</td><td>Normal: o Google limita cada execução a 6 minutos. Rode <b>Preencher dados faltantes</b> outra vez.</td></tr>
+    <tr><td>Site com a faixa amarela "Modo demo"</td><td>A variável <code>VITE_API_URL</code> não foi configurada, ou foi configurada depois do deploy. Veja a nota do passo 3.4 (Redeploy).</td></tr>
+    <tr><td>Site mostra "Não foi possível carregar os jogos"</td><td>Teste a URL <code>/exec</code> no navegador (passo 2.7). Se aparecer uma página de login do Google, o "Quem pode acessar" não está como <b>Qualquer pessoa</b>: corrija em <b>Gerenciar implantações</b>.</td></tr>
+    <tr><td>"Senha incorreta" ao cadastrar</td><td>Confira o valor de <code>ADMIN_PASSWORD</code> (maiúsculas e minúsculas contam).</td></tr>
+    <tr><td>"O IGDB não respondeu: o jogo foi salvo sem capa"</td><td>O jogo foi salvo, só faltam os dados. Mais tarde, rode <b>Preencher dados faltantes</b>.</td></tr>
+    <tr><td>Mudei o código do Apps Script e nada mudou no site</td><td>Falta publicar uma <b>Nova versão</b> da implantação (aviso do passo 2.7).</td></tr>
+    <tr><td>Um jogo novo não aparece logo no site</td><td>O site mostra primeiro os dados salvos da última visita e atualiza em 1 a 2 segundos. Recarregue a página.</td></tr>
+  </table>
+
+  <div class="ok" style="margin-top:18px"><b>Resumo de onde fica cada coisa</b>
+    Código do site → GitHub (<code>felipebvasco/jogos-zerados</code>) · Site publicado → Vercel · Dados → sua planilha · Chaves e senha → Propriedades do script do Apps Script · Capas → IGDB.
+  </div>
+</section>
+
+</body>
+</html>

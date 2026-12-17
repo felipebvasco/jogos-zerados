@@ -54,6 +54,9 @@ O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mu
 
 ## Configuração (passo a passo)
 
+> 📄 **Prefere com imagens?** Veja o guia ilustrado em PDF:
+> [`docs/guia/Guia-de-configuracao.pdf`](docs/guia/Guia-de-configuracao.pdf).
+
 ### 1. Planilha
 
 1. Abra sua planilha → **Arquivo → Importar → Upload** → `planilha/jogos-zerados-importar.csv`.
@@ -64,6 +67,7 @@ O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mu
 1. Entre em <https://dev.twitch.tv/console/apps> com uma conta Twitch (exige autenticação em dois fatores).
 2. **Register Your Application**. Nome: qualquer um. OAuth Redirect URL: `http://localhost`.
    Categoria: *Website Integration*. Tipo de cliente: **Confidential**.
+   (O `http://localhost` pode ficar mesmo depois do deploy: o projeto não usa login com a Twitch.)
 3. Copie o **Client ID** e gere um **Client Secret**.
 
 ### 3. Apps Script
