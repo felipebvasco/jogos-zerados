@@ -90,8 +90,24 @@ function json_(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/**
+ * Lê uma Propriedade do script ignorando espaços, quebras de linha, caracteres
+ * invisíveis (ex.: espaço sem quebra, zero-width) e aspas em volta — erros comuns
+ * ao copiar e colar valores de páginas da web.
+ * Com compact = true remove também espaços no meio (chaves da Twitch nunca têm espaço).
+ */
+function prop_(name, compact) {
+  const raw = PropertiesService.getScriptProperties().getProperty(name);
+  if (raw == null) return '';
+  return String(raw)
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, '')
+    .replace(/^(["'])(.*)\1$/, '$2')
+    .replace(compact ? /[\s\u00A0]+/g : /^\s+|\s+$/g, '');
+}
+
 function checkPassword_(password) {
-  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  const expected = prop_('ADMIN_PASSWORD');
   if (!expected) throw new Error('ADMIN_PASSWORD não configurada no Apps Script.');
   if (!password || password !== expected) {
     Utilities.sleep(800); // atrasa tentativas de adivinhar a senha
@@ -103,8 +119,11 @@ function checkPassword_(password) {
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const name = PropertiesService.getScriptProperties().getProperty('SHEET_NAME');
-  return name ? ss.getSheetByName(name) : ss.getSheets()[0];
+  const name = prop_('SHEET_NAME');
+  if (!name) return ss.getSheets()[0];
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) throw new Error('Aba "' + name + '" não encontrada. Confira a propriedade SHEET_NAME (ou apague-a para usar a primeira aba).');
+  return sheet;
 }
 
 /** Mapa nome-da-coluna → índice (0-based). Cria colunas que faltarem no fim. */
@@ -254,17 +273,17 @@ function getToken_() {
   const cached = cache.get('igdb_token');
   if (cached) return cached;
 
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('TWITCH_CLIENT_ID');
-  const secret = props.getProperty('TWITCH_CLIENT_SECRET');
-  if (!id || !secret) throw new Error('TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET não configurados.');
+  const id = prop_('TWITCH_CLIENT_ID', true);
+  const secret = prop_('TWITCH_CLIENT_SECRET', true);
+  if (!id || !secret) throw new Error('TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET não configurados nas Propriedades do script.');
+  if (id === secret) throw new Error('TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET estão com o mesmo valor. O ID e o segredo são códigos diferentes: copie cada um de novo na Twitch.');
 
   const res = UrlFetchApp.fetch('https://id.twitch.tv/oauth2/token', {
     method: 'post',
     payload: { client_id: id, client_secret: secret, grant_type: 'client_credentials' },
     muteHttpExceptions: true,
   });
-  if (res.getResponseCode() !== 200) throw new Error('Falha ao autenticar na Twitch: ' + res.getContentText());
+  if (res.getResponseCode() !== 200) throw new Error(twitchAuthError_(res.getResponseCode(), res.getContentText()));
 
   const data = JSON.parse(res.getContentText());
   // CacheService guarda no máximo 6h; o token dura bem mais que isso
@@ -272,13 +291,27 @@ function getToken_() {
   return data.access_token;
 }
 
+/** Traduz os erros de autenticação da Twitch para uma mensagem que diz o que corrigir. */
+function twitchAuthError_(code, body) {
+  let msg = '';
+  try { msg = String(JSON.parse(body).message || '').toLowerCase(); } catch (e) { msg = String(body || '').toLowerCase(); }
+  if (msg.indexOf('invalid client secret') !== -1) {
+    return 'Client Secret inválido: a Twitch reconheceu o TWITCH_CLIENT_ID, mas recusou o TWITCH_CLIENT_SECRET. ' +
+      'Na Twitch, abra o app em "Gerenciar", clique em "Novo segredo" e cole o valor novo na propriedade.';
+  }
+  if (msg.indexOf('invalid client') !== -1) {
+    return 'Client ID inválido: a Twitch não reconheceu o TWITCH_CLIENT_ID. ' +
+      'Copie de novo o "ID do cliente" em dev.twitch.tv/console/apps → Gerenciar e confira se não trocou com o segredo.';
+  }
+  return 'Falha ao autenticar na Twitch (HTTP ' + code + '): ' + body;
+}
+
 function igdb_(endpoint, query) {
-  const props = PropertiesService.getScriptProperties();
   const request = () => UrlFetchApp.fetch('https://api.igdb.com/v4/' + endpoint, {
     method: 'post',
     contentType: 'text/plain',
     headers: {
-      'Client-ID': props.getProperty('TWITCH_CLIENT_ID'),
+      'Client-ID': prop_('TWITCH_CLIENT_ID', true),
       'Authorization': 'Bearer ' + getToken_(),
     },
     payload: query,
@@ -454,8 +487,16 @@ function clearInfo_(row, map) {
 }
 
 function testarIgdb() {
-  const r = searchIgdb_('Hollow Knight', 'PC', 1);
-  SpreadsheetApp.getUi().alert(r.length
+  const ui = SpreadsheetApp.getUi();
+  let r;
+  try {
+    CacheService.getScriptCache().remove('igdb_token'); // testa as credenciais atuais, não um token antigo
+    r = searchIgdb_('Hollow Knight', 'PC', 1);
+  } catch (e) {
+    ui.alert('Falha na conexão', String(e && e.message || e), ui.ButtonSet.OK);
+    return;
+  }
+  ui.alert(r.length
     ? 'Conexão OK! Exemplo: ' + r[0].name + ' (' + r[0].year + ')'
     : 'Conectou, mas não achou o jogo de teste.');
 }
