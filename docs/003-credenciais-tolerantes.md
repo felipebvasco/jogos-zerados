@@ -23,7 +23,8 @@ A mensagem não dizia qual chave estava errada. O usuário aprovou uma PR que:
   - aspas em volta do valor, retas (`"…"`, `'…'`) ou tipográficas (`“…”`, `‘…’`).
 
   **Atenção:** isso vale também para a senha. Se `ADMIN_PASSWORD` for `"abc"` (com aspas) ou
-  terminar com espaço, a senha aceita passa a ser `abc`, sem aspas nem espaço nas pontas.
+  terminar com espaço, a senha aceita passa a ser `abc`, sem aspas nem espaço nas pontas. Os
+  caracteres invisíveis também são apagados (por isso, evite emojis compostos na senha).
 
   Com `compact = true` (usado só nas chaves da Twitch, que nunca têm espaço) também remove os
   espaços do meio. A senha (`ADMIN_PASSWORD`) mantém os espaços internos.
@@ -68,7 +69,7 @@ A mensagem não dizia qual chave estava errada. O usuário aprovou uma PR que:
    node -e "new Function(require('fs').readFileSync('apps-script/Code.gs','utf8'))"
    ```
 
-2. Testes com mocks dos serviços do Apps Script (16 casos), com resultado **16/16 OK**:
+2. Testes com mocks dos serviços do Apps Script: 16 casos meus + 8 casos extras de `prop_` (aspas tipográficas, LRM, aspas com `\n`), todos OK. O revisor neutro rodou outros 48 + 17 casos próprios, também todos OK.
    - `prop_`: espaços, invisíveis, aspas, propriedade ausente, senha com espaço interno;
    - `getToken_`: 400, 403, outro erro, ID igual ao Secret, sem credenciais;
    - `checkPassword_`;
@@ -94,3 +95,10 @@ cortes), confirmou que nenhum segredo aparece nas mensagens de erro e que `npm r
 | 2 | A senha agora também é limpa nas pontas e o doc não avisava | Aviso adicionado acima |
 | 3 | `prop_` não tirava aspas tipográficas, LRM/RLM, `U+00AD` nem aspas em volta de valor com `\n` | Corrigido; testes 16/16, 48/48 e 8 casos novos OK |
 | 4 | `missing client secret` cai na mensagem genérica (informativo) | Mantido: com o `prop_`, um valor vazio já é barrado antes |
+
+### Rodada 2: **APROVADO**
+
+As quatro ressalvas foram conferidas como resolvidas: 48/48 testes da rodada 1, 17 casos novos
+OK, PDF com 13 páginas e página 2 legível, `npm run build` passando. Os dois detalhes cosméticos
+apontados (contagem de testes nesta seção e invisíveis no aviso da senha) foram ajustados neste
+documento.
