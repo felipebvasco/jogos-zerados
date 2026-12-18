@@ -92,7 +92,7 @@ function json_(data) {
 
 /**
  * Lê uma Propriedade do script ignorando espaços, quebras de linha, caracteres
- * invisíveis (ex.: espaço sem quebra, zero-width) e aspas em volta — erros comuns
+ * invisíveis (ex.: espaço sem quebra, zero-width, LRM/RLM) e aspas em volta (retas ou “tipográficas”) — erros comuns
  * ao copiar e colar valores de páginas da web.
  * Com compact = true remove também espaços no meio (chaves da Twitch nunca têm espaço).
  */
@@ -100,9 +100,9 @@ function prop_(name, compact) {
   const raw = PropertiesService.getScriptProperties().getProperty(name);
   if (raw == null) return '';
   return String(raw)
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, '')
     .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, '')
-    .replace(/^(["'])(.*)\1$/, '$2')
+    .replace(/^\s*(?:"([\s\S]*)"|'([\s\S]*)'|“([\s\S]*)”|‘([\s\S]*)’)\s*$/, (m, a, b, c, d) => [a, b, c, d].find(x => x != null))
     .replace(compact ? /[\s\u00A0]+/g : /^\s+|\s+$/g, '');
 }
 
