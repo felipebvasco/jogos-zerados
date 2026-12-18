@@ -54,6 +54,9 @@ O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mu
 
 ## Configuração (passo a passo)
 
+> 📄 **Prefere com imagens?** Veja o guia ilustrado em PDF:
+> [`docs/guia/Guia-de-configuracao.pdf`](docs/guia/Guia-de-configuracao.pdf).
+
 ### 1. Planilha
 
 1. Abra sua planilha → **Arquivo → Importar → Upload** → `planilha/jogos-zerados-importar.csv`.
@@ -64,6 +67,7 @@ O script localiza as colunas **pelo nome do cabeçalho**, então a ordem pode mu
 1. Entre em <https://dev.twitch.tv/console/apps> com uma conta Twitch (exige autenticação em dois fatores).
 2. **Register Your Application**. Nome: qualquer um. OAuth Redirect URL: `http://localhost`.
    Categoria: *Website Integration*. Tipo de cliente: **Confidential**.
+   (O `http://localhost` pode ficar mesmo depois do deploy: o projeto não usa login com a Twitch.)
 3. Copie o **Client ID** e gere um **Client Secret**.
 
 ### 3. Apps Script
@@ -122,6 +126,9 @@ Sem `VITE_API_URL`, o site abre em **modo demo** com os dados de `public/demo.js
   vazio. Rode **Preencher dados faltantes** depois que o IGDB voltar.
 - **Nome começando com `=`, `+`, `-` ou `@`.** O script grava com um `'` na frente, para a planilha
   não interpretar como fórmula.
+- **"Client ID inválido" ou "Client Secret inválido" no teste de conexão.** A mensagem diz qual
+  das duas chaves a Twitch recusou: copie-a de novo em dev.twitch.tv/console/apps → Gerenciar
+  (ou gere um **Novo segredo**). Espaços, quebras de linha e aspas coladas junto já são ignorados.
 - **Adicionei um jogo direto na planilha.** Deixe o `Status` vazio e rode **Preencher dados faltantes**.
 - **O site mostra dados antigos.** Ele exibe o cache local primeiro e atualiza em seguida.
   Isso leva 1 a 2 segundos.
